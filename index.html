@@ -1,0 +1,2232 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coffee Matchmaker — Персональний підбір кави</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #F6F5F0;
+      --surface: #FFFFFF;
+      --card-art: #E5E4DF;
+      --ink: #171717;
+      --muted: #6E6D68;
+      --border: #D8D6CE;
+      --badge-bg: #171717;
+      --badge-text: #FFFFFF;
+      --ok: #1E6B3A;
+      --warn: #9A5B00;
+      --danger: #A61B1B;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, .serif { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 500; letter-spacing: -0.01em; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; }
+    .nav-wrap { max-width: 1240px; margin: 0 auto; padding: 0 24px; height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; cursor: pointer; text-decoration: none; color: var(--ink); }
+    .brand-logo { width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--ink); display: grid; place-items: center; }
+    .brand-title { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 700; line-height: 1.05; }
+    nav { display: flex; height: 100%; gap: 4px; }
+    .nav-tab { background: none; border: none; border-bottom: 2.5px solid transparent; padding: 0 14px; height: 100%; font-size: 14px; color: var(--muted); cursor: pointer; display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .nav-tab span.num { font-size: 11px; opacity: 0.65; }
+    .nav-tab.active { color: var(--ink); font-weight: 600; border-bottom-color: var(--ink); }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .api-pill { font-size: 11px; padding: 4px 10px; border: 1px solid var(--border); background: var(--bg); color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .api-dot { width: 7px; height: 7px; border-radius: 50%; background: #B58900; }
+    .api-dot.live { background: var(--ok); }
+    .avatar-btn { height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--ink); background: var(--bg); font-size: 12px; font-weight: 600; cursor: pointer; }
+    main { max-width: 1240px; margin: 0 auto; padding: 40px 24px 80px; }
+    .eyebrow { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+    .page-title { font-size: clamp(32px, 4.2vw, 50px); margin: 0 0 10px; line-height: 1.1; }
+    .page-sub { color: var(--muted); font-size: 15px; margin: 0 0 24px; }
+    .rec-header-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 24px; }
+    .rec-header-left { flex: 1; min-width: 0; }
+    .rec-header-left .page-sub { margin-bottom: 0; min-height: 44px; max-width: 640px; }
+    .rec-header-controls { display: flex; gap: 12px; align-items: center; flex-shrink: 0; padding-top: 18px; }
+    .panel { background: var(--surface); border: 1px solid var(--border); padding: 26px; }
+    .profile-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; }
+    .panel-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 20px; }
+    .circle-num { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--border); display: grid; place-items: center; font-size: 11px; color: var(--muted); flex-shrink: 0; margin-top: 4px; }
+    .panel-head h2 { margin: 0 0 4px; font-size: 26px; }
+    .panel-head p { margin: 0; font-size: 13px; color: var(--muted); }
+    .slider-row { padding: 16px 0; border-top: 1px solid #ECEAE3; }
+    .slider-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 14px; font-weight: 600; }
+    .val-box { border: 1px solid var(--border); padding: 4px 10px; font-size: 12px; font-weight: 500; background: var(--surface); }
+    input[type="range"] { width: 100%; accent-color: var(--ink); cursor: pointer; }
+    .slider-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 6px; }
+    .methods-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .method-card { border: 1px solid var(--border); padding: 18px 12px; text-align: center; cursor: pointer; position: relative; background: var(--surface); }
+    .method-card.selected { background: #ECEBE6; border-color: var(--ink); }
+    .radio-dot { position: absolute; top: 10px; right: 10px; width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--muted); }
+    .method-card.selected .radio-dot { border: 4px solid var(--ink); }
+    .method-icon { font-size: 22px; margin-bottom: 8px; display: block; }
+    .method-name { font-size: 13px; font-weight: 600; }
+    .switch { position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider-toggle { position: absolute; cursor: pointer; inset: 0; background-color: #D4D2CA; border-radius: 24px; transition: .2s; }
+    .slider-toggle:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; border-radius: 50%; transition: .2s; }
+    input:checked + .slider-toggle { background-color: var(--ink); }
+    input:checked + .slider-toggle:before { transform: translateX(18px); }
+    .btn-primary { background: var(--ink); color: #FFF; border: 1px solid var(--ink); padding: 13px 24px; font-size: 14px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--ink); padding: 10px 16px; font-size: 13px; cursor: pointer; }
+    .btn-outline:hover { border-color: var(--ink); }
+    .btn-outline.active-pill { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .btn-danger-outline { background: #FDF3F2; border: 1px solid #E5B4B0; color: var(--danger); padding: 10px 16px; font-size: 13px; cursor: pointer; }
+    .btn-danger-outline:hover { border-color: var(--danger); background: #FCE8E6; }
+    .btn-link { background: none; border: none; color: var(--muted); text-decoration: underline; font-size: 13px; cursor: pointer; }
+    .top-bar-flex { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; flex-wrap: wrap; }
+    .fallback-box { border: 1px dashed var(--border); background: var(--surface); padding: 12px 16px; display: flex; align-items: center; gap: 14px; }
+    .cards-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .coffee-card { background: var(--surface); border: 1px solid var(--border); display: grid; grid-template-columns: 140px 1fr; cursor: pointer; }
+    .coffee-card:hover { border-color: var(--ink); }
+    .coffee-card.vertical { grid-template-columns: 1fr; }
+    .art-box { background: var(--card-art); position: relative; display: grid; place-items: center; padding: 18px; min-height: 200px; overflow: hidden; }
+    .art-box::before { content: ""; position: absolute; inset: -30%; background: repeating-linear-gradient(-25deg, transparent, transparent 18px, rgba(0,0,0,0.06) 19px, transparent 20px); }
+    .pack-label { position: relative; z-index: 2; background: var(--surface); border: 1px solid #C8C6BE; box-shadow: 4px 4px 0 rgba(0,0,0,0.08); width: 76px; height: 108px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 10px 6px; }
+    .pack-label .small { font-size: 7px; letter-spacing: 0.16em; color: var(--muted); }
+    .pack-label .initial { font-family: 'Cormorant Garamond', serif; font-size: 36px; line-height: 1; }
+    .match-badge { position: absolute; top: 12px; left: 12px; z-index: 3; background: var(--badge-bg); color: var(--badge-text); font-size: 11px; font-weight: 500; padding: 5px 9px; display: inline-flex; align-items: center; gap: 5px; }
+    .fav-btn { position: absolute; top: 12px; right: 12px; z-index: 3; width: 28px; height: 28px; background: var(--surface); border: 1px solid var(--border); display: grid; place-items: center; cursor: pointer; font-size: 14px; }
+    .card-body { padding: 18px; display: flex; flex-direction: column; justify-content: space-between; }
+    .card-origin { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .card-name { font-family: 'Cormorant Garamond', serif; font-size: 24px; margin: 0 0 6px; }
+    .card-notes { font-size: 12px; color: var(--muted); margin: 0 0 14px; }
+    .card-footer { border-top: 1px solid #ECEAE3; padding-top: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+    .price { font-weight: 600; font-size: 15px; }
+    .divider-line { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+    .catalog-layout { display: grid; grid-template-columns: 230px 1fr; gap: 28px; align-items: start; }
+    .search-input, .text-input, .select-input { border: 1px solid var(--border); background: var(--surface); padding: 11px 14px; font-size: 13px; width: 100%; font-family: inherit; }
+    .text-input.input-invalid { border-color: var(--danger); background: #FFF8F8; }
+    .filter-group { border-top: 1px solid var(--border); padding: 14px 0; }
+    .filter-group h4 { margin: 0 0 10px; font-size: 13px; }
+    .check-label { display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 8px; cursor: pointer; }
+    .detail-hero { background: var(--surface); border: 1px solid var(--border); display: grid; grid-template-columns: 1fr 1.15fr; margin-bottom: 24px; }
+    .specs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; border-top: 1px solid #ECEAE3; border-bottom: 1px solid #ECEAE3; padding: 18px 0; margin: 18px 0; }
+    .spec-label { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .spec-val { font-size: 14px; font-weight: 600; }
+    .recipe-tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+    .recipe-tab { background: none; border: none; border-bottom: 2px solid transparent; padding: 10px 14px; font-size: 13px; font-weight: 500; cursor: pointer; color: var(--muted); }
+    .recipe-tab.active { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
+    .brew-params { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+    .tag-chip { border: 1px solid var(--border); padding: 5px 10px; font-size: 12px; display: inline-block; margin-right: 6px; margin-bottom: 6px; background: var(--bg); }
+    .cabinet-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 20px; margin-bottom: 32px; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface); border: 1px solid var(--border); }
+    .stat-cell { padding: 24px 16px; text-align: center; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); }
+    .stat-cell:nth-child(2) { border-right: none; }
+    .stat-cell.wide { grid-column: span 2; border-right: none; border-bottom: none; }
+    .stat-num { font-family: 'Cormorant Garamond', serif; font-size: 42px; line-height: 1; margin-bottom: 6px; }
+    .progress-track { height: 4px; background: #E5E3DC; flex: 1; }
+    .progress-fill { height: 100%; background: var(--ink); }
+    .history-row { background: var(--surface); border: 1px solid var(--border); padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 12px; }
+    .info-callout { background: #EFEEE9; border-left: 3px solid var(--ink); padding: 14px 16px; font-size: 13px; margin-top: 16px; }
+    .stars-select button { background: none; border: none; font-size: 19px; cursor: pointer; color: var(--ink); padding: 0 2px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; place-items: center; z-index: 100; padding: 20px; }
+    .modal-backdrop.open { display: grid; }
+    .modal-card { background: var(--surface); border: 1px solid var(--ink); max-width: 480px; width: 100%; padding: 28px; position: relative; max-height: 90vh; overflow-y: auto; }
+    .modal-card.wide { max-width: 640px; }
+    .modal-close-btn { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+    .modal-close-btn:hover { border-color: var(--ink); background: #ECEBE6; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+    .auth-tab { background: none; border: none; border-bottom: 2px solid transparent; padding: 10px; font-weight: 600; cursor: pointer; color: var(--muted); }
+    .auth-tab.active { color: var(--ink); border-bottom-color: var(--ink); }
+    .form-field { margin-bottom: 14px; }
+    .form-field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--ink); color: #fff; padding: 12px 18px; font-size: 13px; z-index: 200; display: none; }
+
+    /* Admin / Editor workspace styles */
+    .admin-grid { display: grid; grid-template-columns: 1.05fr 1.25fr; gap: 22px; align-items: start; }
+    .status-pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 8px; border: 1px solid var(--border); text-transform: uppercase; letter-spacing: 0.06em; }
+    .status-pill.published { background: #EAF5EE; color: var(--ok); border-color: #B7DEC4; }
+    .status-pill.draft { background: #FFF7E8; color: var(--warn); border-color: #EAD09B; }
+    .status-pill.pending_review { background: #EEF3FA; color: #1E4E8C; border-color: #B6CCE8; }
+    .status-pill.rejected { background: #FDF3F2; color: var(--danger); border-color: #E5B4B0; }
+    .status-pill.archived { background: #F1F0EC; color: var(--muted); border-color: var(--border); }
+    .missing-alert { background: #FDF3F2; border: 1px solid #E5B4B0; color: var(--danger); padding: 10px 12px; font-size: 12px; margin-bottom: 14px; }
+    .admin-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .admin-three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .admin-item-card { background: var(--surface); border: 1px solid var(--border); padding: 14px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .admin-item-card.incomplete { border-left: 3px solid var(--warn); }
+    .audit-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .audit-table th, .audit-table td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #ECEAE3; vertical-align: top; }
+    .audit-table th { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+    .preview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: var(--bg); border: 1px solid var(--border); padding: 14px; margin: 14px 0; font-size: 13px; }
+    .preview-recipe-card { border: 1px solid var(--border); padding: 10px 12px; margin-top: 8px; background: var(--surface); font-size: 12px; }
+
+    @media (max-width: 960px) {
+      .profile-grid, .cards-grid-3, .catalog-layout, .detail-hero, .cabinet-grid, .admin-grid, .admin-two-col, .admin-three-col, .preview-grid { grid-template-columns: 1fr; }
+      .coffee-card { grid-template-columns: 120px 1fr; }
+      .rec-header-bar { flex-direction: column; }
+      .rec-header-controls { padding-top: 0; }
+      nav { overflow-x: auto; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="nav-wrap">
+    <a class="brand" onclick="switchTab('profile')">
+      <div class="brand-logo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <ellipse cx="12" cy="12" rx="7" ry="10" transform="rotate(25 12 12)"/>
+          <path d="M14.5 3.5C11 8 13 16 9.5 20.5"/>
+        </svg>
+      </div>
+      <div class="brand-title">Coffee<br>Matchmaker</div>
+    </a>
+    <nav>
+      <button class="nav-tab active" data-tab="profile" onclick="switchTab('profile')"><span class="num">01</span> Смаковий профіль</button>
+      <button class="nav-tab" data-tab="catalog" onclick="switchTab('catalog')"><span class="num">02</span> Каталог і підбір</button>
+      <button class="nav-tab" data-tab="detail" onclick="switchTab('detail')"><span class="num">03</span> Зерно та рецепт</button>
+      <button class="nav-tab" data-tab="cabinet" onclick="switchTab('cabinet')"><span class="num">04</span> Мій кабінет</button>
+      <button class="nav-tab" data-tab="admin" id="nav-admin-tab" style="display:none;" onclick="switchTab('admin')"><span class="num">05</span> Адмін / Редактор</button>
+    </nav>
+    <div class="header-right">
+      <div class="api-pill" title="Статус підключення до FastAPI / SQLite">
+        <span class="api-dot" id="api-dot"></span>
+        <span id="api-status-text">Підключення...</span>
+      </div>
+      <button class="avatar-btn" id="header-user-btn" onclick="handleHeaderUserClick()">Гість · Увійти</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- VIEW 1: CATALOG & RECOMMENDATIONS -->
+  <section id="view-catalog">
+    <div class="rec-header-bar">
+      <div class="rec-header-left">
+        <div class="eyebrow" id="rec-eyebrow">ГОСТЬОВИЙ РЕЖИМ · ПОПУЛЯРНІ ЛОТИ</div>
+        <h1 class="page-title" id="rec-title">Популярні та нові сорти</h1>
+        <p class="page-sub" id="rec-sub">Увійдіть або налаштуйте смаковий профіль, щоб отримати персональні ML-рекомендації зі збігом у %.</p>
+      </div>
+      <div class="rec-header-controls">
+        <button class="btn-outline" onclick="switchTab('profile')">Налаштувати смак →</button>
+        <div class="fallback-box">
+          <div>
+            <div style="font-size:13px; font-weight:600;">Резервний режим</div>
+            <div style="font-size:11px; color:var(--muted);">Вимкнути ML-ранжування</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="fallback-toggle" onchange="toggleFallback(this.checked)"><span class="slider-toggle"></span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="cards-grid-3" id="top-recs-grid"></div>
+    <hr class="divider-line">
+
+    <div class="top-bar-flex" style="align-items:flex-end; margin-bottom:24px;">
+      <div>
+        <div class="eyebrow">УСІ ЛОТИ КАТАЛОГУ</div>
+        <h2 class="page-title" style="font-size:38px; margin-bottom:0;">Знайдіть свою каву</h2>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <input type="text" class="search-input" style="width:250px;" id="search-box" placeholder="🔍 Пошук за назвою або країною" oninput="renderCatalog()">
+        <select class="select-input" style="width:200px;" id="sort-box" onchange="renderCatalog()">
+          <option value="rec">Сортування: Рекомендовані</option>
+          <option value="price_asc">Ціна: від нижчої</option>
+          <option value="price_desc">Ціна: від вищої</option>
+          <option value="acid_desc">Кислотність: висока → низька</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="catalog-layout">
+      <aside>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <strong style="font-size:14px;">Фільтри</strong>
+          <button class="btn-link" style="font-size:12px;" onclick="resetFilters()">Скинути</button>
+        </div>
+        <div class="filter-group">
+          <h4>Вид зерна</h4>
+          <label class="check-label"><input type="checkbox" value="Арабіка" class="flt-species" checked onchange="renderCatalog()"> Арабіка</label>
+          <label class="check-label"><input type="checkbox" value="Робуста" class="flt-species" checked onchange="renderCatalog()"> Робуста / Купаж</label>
+        </div>
+        <div class="filter-group">
+          <h4>Обсмаження</h4>
+          <label class="check-label"><input type="checkbox" value="Світле обсмаження" class="flt-roast" onchange="renderCatalog()"> Світле</label>
+          <label class="check-label"><input type="checkbox" value="Середнє обсмаження" class="flt-roast" onchange="renderCatalog()"> Середнє</label>
+          <label class="check-label"><input type="checkbox" value="Середньо-темне" class="flt-roast" onchange="renderCatalog()"> Середньо-темне</label>
+          <label class="check-label"><input type="checkbox" value="Темне обсмаження" class="flt-roast" onchange="renderCatalog()"> Темне</label>
+        </div>
+        <div class="filter-group">
+          <h4>Метод заварювання</h4>
+          <label class="check-label"><input type="checkbox" value="V60" class="flt-method" onchange="renderCatalog()"> V60 (фільтр)</label>
+          <label class="check-label"><input type="checkbox" value="Аеропрес" class="flt-method" onchange="renderCatalog()"> Аеропрес</label>
+          <label class="check-label"><input type="checkbox" value="Еспресо" class="flt-method" onchange="renderCatalog()"> Еспресо</label>
+        </div>
+        <div class="filter-group">
+          <h4>Параметри</h4>
+          <label class="check-label"><input type="checkbox" id="flt-decaf" onchange="renderCatalog()"> Без кофеїну (Decaf)</label>
+          <label class="check-label"><input type="checkbox" id="flt-low-acid" onchange="renderCatalog()"> М'яка кислотність (≤ 6)</label>
+        </div>
+      </aside>
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; font-size:12px; color:var(--muted);">
+          <span id="found-count">Знайдено: 0 лотів</span>
+          <span id="engine-caption">Двигун: Cosine Similarity ML (FastAPI)</span>
+        </div>
+        <div class="cards-grid-3" id="all-lots-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: TASTE PROFILE -->
+  <section id="view-profile" style="display:none;">
+    <div class="eyebrow">НАЛАШТУВАННЯ СМАКОВОГО ПРОФІЛЮ</div>
+    <h1 class="page-title">Яка кава смакує саме вам?</h1>
+    <p class="page-sub">Вкажіть параметри смаку та спосіб приготування — ML-модель обчислить векторну схожість для кожного лоту.</p>
+
+    <div class="profile-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="circle-num">01</div>
+          <div><h2>Смакові вподобання</h2><p>Посуньте повзунки до бажаного рівня</p></div>
+        </div>
+        <div class="slider-row">
+          <div class="slider-top"><span>Кислотність</span><span class="val-box" id="lbl-acidity">6/10</span></div>
+          <input type="range" id="inp-acidity" min="1" max="10" value="6" oninput="syncProfileLabels()">
+          <div class="slider-labels"><span>М'яка (горіх, какао)</span><span>Яскрава (ягоди, цитрус)</span></div>
+        </div>
+        <div class="slider-row">
+          <div class="slider-top"><span>Гіркота</span><span class="val-box" id="lbl-bitterness">4/10</span></div>
+          <input type="range" id="inp-bitterness" min="1" max="10" value="4" oninput="syncProfileLabels()">
+          <div class="slider-labels"><span>Ледь помітна</span><span>Виразна</span></div>
+        </div>
+        <div class="slider-row">
+          <div class="slider-top"><span>Рівень обсмаження</span><span class="val-box" id="lbl-roast">5/10</span></div>
+          <input type="range" id="inp-roast" min="1" max="10" value="5" oninput="syncProfileLabels()">
+          <div class="slider-labels"><span>Світле</span><span>Темне</span></div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="circle-num">02</div>
+            <div><h2>Як ви заварюєте?</h2><p>Оберіть основний метод</p></div>
+          </div>
+          <div class="methods-grid">
+            <div class="method-card" data-method="Еспресо" onclick="selectMethod('Еспресо')"><span class="radio-dot"></span><span class="method-icon">▬</span><div class="method-name">Еспресо</div></div>
+            <div class="method-card selected" data-method="V60" onclick="selectMethod('V60')"><span class="radio-dot"></span><span class="method-icon">▽</span><div class="method-name">V60</div></div>
+            <div class="method-card" data-method="Аеропрес" onclick="selectMethod('Аеропрес')"><span class="radio-dot"></span><span class="method-icon">▯</span><div class="method-name">Аеропрес</div></div>
+          </div>
+        </div>
+        <div class="panel" style="display:flex; justify-content:space-between; align-items:center; gap:16px;">
+          <div>
+            <div class="eyebrow" style="margin-bottom:4px;">ДОДАТКОВО</div>
+            <div style="font-weight:600; font-size:15px; margin-bottom:4px;">Кава без кофеїну (Decaf)</div>
+            <div style="font-size:12px; color:var(--muted);">Підвищити пріоритет декаф-лотів у підборі</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="inp-decaf"><span class="slider-toggle"></span></label>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; align-items:center; gap:16px; margin-top:24px; flex-wrap:wrap;">
+      <button class="btn-outline" onclick="applyGuestPreview()">Переглянути підбір як гість (без збереження)</button>
+      <button class="btn-primary" onclick="saveProfileAction()">Зберегти профіль і підібрати →</button>
+    </div>
+  </section>
+
+  <!-- VIEW 3: DETAIL & BREWING RECIPE -->
+  <section id="view-detail" style="display:none;">
+    <div style="margin-bottom:18px;">
+      <button class="btn-link" style="text-decoration:none; color:var(--ink);" onclick="switchTab('catalog')">← <u>Назад до каталогу</u></button>
+    </div>
+    <div class="detail-hero" id="detail-hero-box"></div>
+    <div style="display:grid; grid-template-columns: 1fr 1.2fr; gap:20px;" id="detail-bottom-box"></div>
+  </section>
+
+  <!-- VIEW 4: USER CABINET -->
+  <section id="view-cabinet" style="display:none;">
+    <div id="cabinet-guest-banner" class="panel" style="text-align:center; padding:48px 24px; display:none;">
+      <div class="eyebrow">ГОСТЬОВИЙ ДОСТУП</div>
+      <h1 class="page-title" style="font-size:38px;">Ви переглядаєте сайт як Гість</h1>
+      <p class="page-sub" style="max-width:540px; margin:0 auto 24px;">У гостьовому режимі особистий профіль не створюється. Увійдіть або зареєструйтеся, щоб зберігати свій смаковий профіль, закріплені лоти, рецепти та оцінки у базі SQLite.</p>
+      <button class="btn-primary" onclick="openAuthModal('login')">Увійти або зареєструватися →</button>
+    </div>
+
+    <div id="cabinet-user-content" style="display:none;">
+      <div class="top-bar-flex" style="align-items:center; margin-bottom:24px;">
+        <div>
+          <div class="eyebrow">ОСОБИСТИЙ КАБІНЕТ КОРИСТУВАЧА</div>
+          <h1 class="page-title" id="cab-greeting">Вітаємо!</h1>
+          <p class="page-sub" style="margin-bottom:0;" id="cab-email"></p>
+        </div>
+        <div style="display:flex; gap:12px; align-items:center;">
+          <button class="btn-outline" id="cab-open-admin-btn" style="display:none;" onclick="switchTab('admin')">Перейти в Адмін / Редактор →</button>
+          <button class="btn-outline" onclick="logoutUser()">Вийти з акаунту</button>
+        </div>
+      </div>
+
+      <div class="cabinet-grid">
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+            <div>
+              <div class="eyebrow">ЗБЕРЕЖЕНИЙ СМАКОВИЙ ПРОФІЛЬ</div>
+              <h2 class="serif" style="font-size:30px; margin:0;" id="cab-archetype">Профіль не задано</h2>
+            </div>
+            <button class="btn-link" style="color:var(--ink);" onclick="switchTab('profile')">Змінити</button>
+          </div>
+          <div id="cab-bars"></div>
+          <div style="margin-top:14px;" id="cab-tags"></div>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-cell"><div class="stat-num" id="stat-rated">0</div><div style="font-size:12px; color:var(--muted);">Оцінено лотів</div></div>
+          <div class="stat-cell"><div class="stat-num" id="stat-favs">0</div><div style="font-size:12px; color:var(--muted);">Закріплено в обраному</div></div>
+          <div class="stat-cell wide"><div class="stat-num" id="stat-recipes">0</div><div style="font-size:12px; color:var(--muted);">Збережених рецептів</div></div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+        <div>
+          <div class="eyebrow">ЗАКРІПЛЕНІ ЛОТИ</div>
+          <h2 class="serif" style="font-size:30px; margin:0 0 14px;">Обрана кава</h2>
+          <div id="favs-list"></div>
+        </div>
+        <div>
+          <div class="eyebrow">ІСТОРІЯ ВЗАЄМОДІЇ</div>
+          <h2 class="serif" style="font-size:30px; margin:0 0 14px;">Ваші оцінки та збережені рецепти</h2>
+          <div id="history-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 5: ADMIN & EDITOR WORKSPACE (USER STORY MAP) -->
+  <section id="view-admin" style="display:none;">
+    <div id="admin-access-denied" class="panel" style="text-align:center; padding:48px 24px; display:none;">
+      <div class="eyebrow">РОБОЧИЙ РОЗДІЛ · АДМІНІСТРАТОР І РЕДАКТОР (E01 / A01)</div>
+      <h1 class="page-title" style="font-size:38px;">Потрібні права Редактора або Адміністратора</h1>
+      <p class="page-sub" style="max-width:580px; margin:0 auto 24px;">Увійдіть під акаунтом із роллю <strong>Редактор</strong> або <strong>Адміністратор</strong>, щоб створювати чернетки кави та рецептів, перевіряти обов'язкові поля, публікувати позиції чи керувати правами доступу.</p>
+      <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+        <button class="btn-primary" onclick="openAuthModal('login')">Увійти в акаунт →</button>
+      </div>
+    </div>
+
+    <div id="admin-workspace-content" style="display:none;">
+      <div class="top-bar-flex" style="align-items:center; margin-bottom:24px;">
+        <div>
+          <div class="eyebrow" id="admin-role-eyebrow">РОБОЧИЙ РОЗДІЛ · РЕДАКТОР</div>
+          <h1 class="page-title">Керування каталогом та доступом</h1>
+          <p class="page-sub" style="margin-bottom:0;">Чернетки, спільні довідники, перевірка обов'язкових полів, публікація, архівація та журнал змін.</p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn-outline" onclick="resetAdminForm()">+ Нова чернетка лоту / рецепту</button>
+          <button class="btn-outline" onclick="loadAdminWorkspace()">Оновити дані</button>
+        </div>
+      </div>
+
+      <div class="admin-grid">
+        <!-- LEFT: DRAFT / EDITOR FORM (E02, E03, E04, E05) -->
+        <div class="panel">
+          <div class="eyebrow" id="admin-form-mode-label">СТВОРЕННЯ ЧЕРНЕТКИ (E02 · E03 · E04)</div>
+          <h2 class="serif" style="font-size:30px; margin:0 0 14px;" id="admin-form-title">Нова позиція каталогу</h2>
+
+          <div id="admin-missing-box" class="missing-alert" style="display:none;"></div>
+
+          <input type="hidden" id="adm-item-id" value="">
+
+          <div class="admin-two-col">
+            <div class="form-field">
+              <label>Назва зерна / позиції *</label>
+              <input type="text" class="text-input" id="adm-name" placeholder="Наприклад, Ethiopia Sidamo" oninput="updateAdminFormValidation()">
+            </div>
+            <div class="form-field">
+              <label>Походження (зі спільного довідника) *</label>
+              <input type="text" class="text-input" id="adm-origin" list="dict-origins" placeholder="Оберіть або введіть" oninput="updateAdminFormValidation()">
+              <datalist id="dict-origins"></datalist>
+            </div>
+          </div>
+
+          <div class="admin-two-col">
+            <div class="form-field">
+              <label>Вид зерна (довідник)</label>
+              <select class="select-input" id="adm-species">
+                <option value="Арабіка">Арабіка</option>
+                <option value="Робуста">Робуста</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label>Ціна (₴ за 250 г, від 1 до 100 000)</label>
+              <input type="number" class="text-input" id="adm-price" placeholder="520" min="1" max="100000" step="10" oninput="updateAdminFormValidation()">
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label>Дескриптори / ноти (зі спільного довідника)</label>
+            <input type="text" class="text-input" id="adm-notes" list="dict-notes" placeholder="Жасмин, бергамот, персик">
+            <datalist id="dict-notes"></datalist>
+          </div>
+
+          <div class="form-field">
+            <label>Методи заварювання (обов'язково хоча б 1) *</label>
+            <div style="display:flex; gap:14px; flex-wrap:wrap; padding-top:4px;">
+              <label class="check-label"><input type="checkbox" class="adm-method" value="V60" checked onchange="updateAdminFormValidation()"> V60</label>
+              <label class="check-label"><input type="checkbox" class="adm-method" value="Аеропрес" onchange="updateAdminFormValidation()"> Аеропрес</label>
+              <label class="check-label"><input type="checkbox" class="adm-method" value="Еспресо" onchange="updateAdminFormValidation()"> Еспресо</label>
+              <label class="check-label"><input type="checkbox" id="adm-decaf"> Без кофеїну (Decaf)</label>
+            </div>
+          </div>
+
+          <div class="admin-three-col">
+            <div class="form-field">
+              <label>Кислотність (0–10) *</label>
+              <input type="number" class="text-input" id="adm-acidity" min="0" max="10" step="0.5" placeholder="0–10" oninput="updateAdminFormValidation()">
+            </div>
+            <div class="form-field">
+              <label>Гіркота (0–10) *</label>
+              <input type="number" class="text-input" id="adm-bitterness" min="0" max="10" step="0.5" placeholder="0–10" oninput="updateAdminFormValidation()">
+            </div>
+            <div class="form-field">
+              <label>Обсмаження (0–10) *</label>
+              <input type="number" class="text-input" id="adm-roast" min="0" max="10" step="0.5" placeholder="0–10" oninput="updateAdminFormValidation()">
+            </div>
+          </div>
+
+          <div class="admin-two-col">
+            <div class="form-field">
+              <label>Тіло (0–10)</label>
+              <input type="number" class="text-input" id="adm-body" min="0" max="10" step="0.5" value="7" oninput="updateAdminFormValidation()">
+            </div>
+            <div class="form-field">
+              <label>Аромат (0–10)</label>
+              <input type="number" class="text-input" id="adm-aroma" min="0" max="10" step="0.5" value="7.5" oninput="updateAdminFormValidation()">
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label>Опис зерна та базового рецепту</label>
+            <input type="text" class="text-input" id="adm-description" placeholder="Короткий опис смакового профілю та рекомендацій заварювання">
+          </div>
+
+          <details style="margin-top:12px; border:1px solid var(--border); padding:10px 12px; background:var(--bg);">
+            <summary style="cursor:pointer; font-size:12px; font-weight:600;">Параметри рецепту заварювання (опціонально)</summary>
+            <div style="margin-top:10px;">
+              <div class="form-field">
+                <label>Метод для редагування рецепту</label>
+                <select class="select-input" id="adm-recipe-method" onchange="syncRecipeFieldsFromCache()">
+                  <option value="V60">V60</option>
+                  <option value="Аеропрес">Аеропрес</option>
+                  <option value="Еспресо">Еспресо</option>
+                </select>
+              </div>
+              <div class="admin-two-col">
+                <div class="form-field">
+                  <label>Кава (наприклад, 15 г)</label>
+                  <input type="text" class="text-input" id="adm-rec-coffee" placeholder="15 г" oninput="cacheCurrentRecipeInputs()">
+                </div>
+                <div class="form-field">
+                  <label>Вода (наприклад, 250 мл)</label>
+                  <input type="text" class="text-input" id="adm-rec-water" placeholder="250 мл" oninput="cacheCurrentRecipeInputs()">
+                </div>
+              </div>
+              <div class="admin-two-col">
+                <div class="form-field">
+                  <label>Температура (наприклад, 94°C)</label>
+                  <input type="text" class="text-input" id="adm-rec-temp" placeholder="94°C" oninput="cacheCurrentRecipeInputs()">
+                </div>
+                <div class="form-field">
+                  <label>Час проливу (наприклад, 2:40)</label>
+                  <input type="text" class="text-input" id="adm-rec-time" placeholder="2:40" oninput="cacheCurrentRecipeInputs()">
+                </div>
+              </div>
+              <div class="form-field" style="margin-bottom:0;">
+                <label>Кроки приготування (кожен крок з нового рядка)</label>
+                <textarea class="text-input" id="adm-rec-steps" rows="3" placeholder="Промийте фільтр...&#10;Зробіть блумінг 45 мл на 40 с..." oninput="cacheCurrentRecipeInputs()"></textarea>
+              </div>
+            </div>
+          </details>
+
+          <div id="admin-form-actions" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+            <button type="button" class="btn-outline" onclick="submitAdminCatalogItem('draft')">Зберегти як чернетку</button>
+            <button type="button" class="btn-primary" id="adm-primary-submit-btn" onclick="submitAdminCatalogItem('published')">Перевірити й опублікувати →</button>
+          </div>
+        </div>
+
+        <!-- RIGHT: CATALOG MANAGEMENT + ADMIN ACCESS & AUDIT (E05, E06, E07, A01, A02) -->
+        <div style="display:flex; flex-direction:column; gap:20px;">
+          <div class="panel">
+            <div class="top-bar-flex" style="align-items:center; margin-bottom:14px;">
+              <div>
+                <div class="eyebrow" id="adm-catalog-eyebrow">МОДЕРАЦІЯ ТА КАТАЛОГ (E04 · E05 · E06 · E07)</div>
+                <h2 class="serif" style="font-size:28px; margin:0;" id="adm-catalog-heading">Позиції, чернетки та перевірка</h2>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn-outline active-pill" id="adm-flt-all" style="padding:6px 10px; font-size:12px;" onclick="setAdminFilter('all')">Усі</button>
+                <button type="button" class="btn-outline" id="adm-flt-pending-review" style="padding:6px 10px; font-size:12px;" onclick="setAdminFilter('pending_review')">На перевірці</button>
+                <button type="button" class="btn-outline" id="adm-flt-draft" style="padding:6px 10px; font-size:12px;" onclick="setAdminFilter('draft')">Чернетки</button>
+                <button type="button" class="btn-outline" id="adm-flt-rejected" style="padding:6px 10px; font-size:12px;" onclick="setAdminFilter('rejected')">Відхилені</button>
+                <button type="button" class="btn-outline" id="adm-flt-no-taste" style="padding:6px 10px; font-size:12px;" onclick="setAdminFilter('no_taste')">Без смаку</button>
+                <button type="button" class="btn-outline" id="adm-flt-archived" style="padding:6px 10px; font-size:12px;" onclick="setAdminFilter('archived')">Архів</button>
+              </div>
+            </div>
+            <div id="admin-items-list" style="max-height:460px; overflow-y:auto;"></div>
+          </div>
+
+          <!-- ADMIN ONLY: A01 ROLE MANAGEMENT WITH SERVER SEARCH -->
+          <div class="panel" id="admin-roles-panel" style="display:none;">
+            <div class="eyebrow">КЕРУВАННЯ ДОСТУПОМ (A01 · ТІЛЬКИ АДМІНІСТРАТОР)</div>
+            <h2 class="serif" style="font-size:28px; margin:0 0 12px;">Надання та відкликання прав редактора</h2>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+              <input type="text" class="search-input" style="flex:1; min-width:200px;" id="admin-user-search" placeholder="🔍 Пошук за email, ім'ям або ID..." oninput="debouncedSearchAdminUsers()">
+              <select class="select-input" style="width:170px;" id="admin-user-role-filter" onchange="searchAdminUsers()">
+                <option value="all">Усі ролі</option>
+                <option value="user">Користувачі (user)</option>
+                <option value="editor">Редактори (editor)</option>
+                <option value="admin">Адміністратори (admin)</option>
+              </select>
+            </div>
+            <div id="admin-users-count-caption" style="font-size:11px; color:var(--muted); margin-bottom:10px;"></div>
+            <div id="admin-users-list" style="max-height:320px; overflow-y:auto;"></div>
+          </div>
+
+          <!-- ADMIN ONLY: A02 AUDIT LOG -->
+          <div class="panel" id="admin-audit-panel" style="display:none;">
+            <div class="eyebrow">ЖУРНАЛ ЗМІН КАТАЛОГУ (A02 · ТІЛЬКИ АДМІНІСТРАТОР)</div>
+            <h2 class="serif" style="font-size:28px; margin:0 0 12px;">Хто і коли змінив запис</h2>
+            <div style="max-height:280px; overflow-y:auto;">
+              <table class="audit-table">
+                <thead>
+                  <tr>
+                    <th>Час (UTC)</th>
+                    <th>Автор (роль)</th>
+                    <th>Дія</th>
+                    <th>Позиція</th>
+                    <th>Деталі</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-audit-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ADMIN ITEM PREVIEW MODAL -->
+<div class="modal-backdrop" id="admin-preview-modal" onclick="if(event.target===this) closeModal('admin-preview-modal')">
+  <div class="modal-card wide">
+    <button type="button" class="modal-close-btn" aria-label="Закрити перегляд" title="Закрити (Esc)" onclick="closeModal('admin-preview-modal')">✕</button>
+    <div class="eyebrow" id="preview-modal-eyebrow">ПЕРЕГЛЯД ПОЗИЦІЇ КАТАЛОГУ</div>
+    <h3 class="serif" style="font-size:32px; margin:0 0 8px;" id="preview-modal-title">Назва позиції</h3>
+    <div id="preview-modal-body"></div>
+  </div>
+</div>
+
+<!-- EXPLAINABILITY MODAL -->
+<div class="modal-backdrop" id="explain-modal" onclick="if(event.target===this) closeModal('explain-modal')">
+  <div class="modal-card">
+    <div class="eyebrow">ПОЯСНЕННЯ ML-МОДУЛЯ</div>
+    <h3 class="serif" style="font-size:28px; margin:0 0 12px;" id="modal-title">Збіг зі смаком</h3>
+    <p style="font-size:14px; line-height:1.55; color:var(--muted);" id="modal-body"></p>
+    <div class="info-callout" style="margin-bottom:20px;">Відсоток розраховано через косинусну схожість багатовимірного вектора смаку та способу заварювання.</div>
+    <div style="display:flex; justify-content:space-between; gap:10px;">
+      <button class="btn-outline" id="modal-dislike-btn">Позначити «Не цікаво»</button>
+      <button class="btn-primary" style="padding:10px 20px;" onclick="closeModal('explain-modal')">Зрозуміло</button>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-backdrop" id="auth-modal">
+  <div class="modal-card">
+    <button type="button" class="modal-close-btn" aria-label="Закрити вікно входу" title="Закрити (Esc)" onclick="closeModal('auth-modal')">✕</button>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Вхід</button>
+      <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Реєстрація</button>
+    </div>
+    <form id="auth-form" onsubmit="submitAuth(event)">
+      <div class="form-field" id="field-name" style="display:none;">
+        <label>Ваше ім'я</label>
+        <input type="text" class="text-input" id="auth-name" placeholder="Наприклад, Олексій">
+      </div>
+      <div class="form-field">
+        <label>Електронна пошта</label>
+        <input type="email" class="text-input" id="auth-email" required placeholder="user@example.com">
+      </div>
+      <div class="form-field">
+        <label>Пароль</label>
+        <input type="password" class="text-input" id="auth-pass" required placeholder="Мінімум 4 символи">
+      </div>
+      <div id="auth-error" style="color:#B00020; font-size:12px; margin-bottom:12px; display:none;"></div>
+      <button type="submit" class="btn-primary" style="width:100%; justify-content:center;" id="auth-submit-btn">Увійти в кабінет</button>
+    </form>
+    <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-size:12px; color:var(--muted);">Або спробуйте без реєстрації:</span>
+      <button type="button" class="btn-outline" style="padding:6px 12px; font-size:12px;" onclick="quickDemoLogin()">Демо-вхід</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_USER_ID_KEY = "cm_fastapi_user_id_v1";
+const STORAGE_GUEST_PROF_KEY = "cm_fastapi_guest_prof_v1";
+
+const DEFAULT_RECIPE_TEMPLATES = {
+  "V60": {
+    coffee: "15 г",
+    water: "250 мл",
+    temp: "94°C",
+    time: "2:40",
+    steps: [
+      "Промийте паперовий фільтр гарячою водою та злийте воду з сервера.",
+      "Засипте 15 г помелу середнього розміру та зробіть блумінг 45 мл води на 40 с.",
+      "Рівномірно долийте воду до 250 мл круговими рухами до 1:45.",
+      "Дочекайтеся повного проливу на 2:35–2:45 та перемішайте напій."
+    ]
+  },
+  "Аеропрес": {
+    coffee: "16 г",
+    water: "230 мл",
+    temp: "92°C",
+    time: "2:00",
+    steps: [
+      "Змочіть фільтр у кришці та засипте 16 г кави в циліндр.",
+      "Влийте 230 мл води при 92°C та обережно перемішайте 10 с.",
+      "Настоюйте до 1:30, після чого плавно продавлюйте протягом 30 с."
+    ]
+  },
+  "Еспресо": {
+    coffee: "18.5 г",
+    water: "37 мл",
+    temp: "92°C",
+    time: "0:27",
+    steps: [
+      "Змеліть 18.5 г кави, рівномірно розподіліть і темперуйте таблетку.",
+      "Пролийте 37 г напою (співвідношення 1:2) за 26–29 секунд при 92°C."
+    ]
+  }
+};
+
+let CATALOG = [];
+let ALL_CATALOG_WITH_DRAFTS = [];
+let RANKED_ITEMS = [];
+let apiConnected = false;
+
+const state = {
+  currentUser: null,
+  guestProfile: null,
+  fallbackMode: false,
+  selectedId: null,
+  selectedRecipeTab: "V60",
+  authMode: "login",
+  pendingAction: null,
+  adminWorkspace: null,
+  adminFilter: "all"
+};
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3200);
+}
+
+function getUserRole() {
+  if (!state.currentUser) return "guest";
+  return state.currentUser.role || (state.currentUser.user && state.currentUser.user.role) || "user";
+}
+
+function deriveRoastLabel(level) {
+  const r = Number(level || 5);
+  if (r <= 4) return "Світле обсмаження";
+  if (r <= 5.8) return "Середнє обсмаження";
+  if (r <= 7.5) return "Середньо-темне";
+  return "Темне обсмаження";
+}
+
+function normalizeLot(raw, idx = 0) {
+  const id = String(raw.id ?? `lot-${idx + 1}`);
+  const originStr = String(raw.origin || raw.country || "Спешелті лот");
+  const country = String(raw.country || originStr.split("/")[0].trim() || "Спешелті");
+  const region = String(raw.region || (originStr.includes("/") ? originStr.split("/")[1].trim() : ""));
+  const notesStr = String(raw.notes || (Array.isArray(raw.descriptors) ? raw.descriptors.join(", ") : ""));
+  const descriptors = Array.isArray(raw.descriptors) && raw.descriptors.length
+    ? raw.descriptors
+    : notesStr.split(",").map(s => s.trim()).filter(Boolean);
+
+  const roastLevel = raw.roast_level !== null && raw.roast_level !== undefined ? Number(raw.roast_level) : 5;
+  const roastLabel = raw.roast_label || deriveRoastLabel(roastLevel);
+  const species = raw.species || (originStr.toLowerCase().includes("купаж") || roastLevel >= 8.3 ? "Робуста" : "Арабіка");
+  const methods = Array.isArray(raw.methods) && raw.methods.length ? raw.methods : ["V60", "Аеропрес", "Еспресо"];
+
+  let recipes = raw.recipes && typeof raw.recipes === "object" ? raw.recipes : null;
+  if (!recipes || !Object.keys(recipes).length) {
+    recipes = {};
+    methods.forEach(m => {
+      recipes[m] = DEFAULT_RECIPE_TEMPLATES[m] || DEFAULT_RECIPE_TEMPLATES["V60"];
+    });
+  }
+
+  const price = Number(raw.price ?? Math.round(450 + Number(raw.aroma || 7.5) * 14));
+  const matchScore = raw.matchScore !== undefined && raw.matchScore !== null
+    ? Number(raw.matchScore)
+    : (raw.match_percent !== undefined && raw.match_percent !== null
+      ? Math.round(Number(raw.match_percent))
+      : (raw.score !== undefined && raw.score !== null ? Math.round(Number(raw.score) * 100) : null));
+
+  const reasons = Array.isArray(raw.reasons) && raw.reasons.length
+    ? raw.reasons
+    : (raw.explanation ? [String(raw.explanation)] : []);
+
+  return {
+    ...raw,
+    id,
+    lot_code: raw.lot_code || `LOT #${String(idx + 1).padStart(3, "0")}`,
+    name: String(raw.name || "Без назви"),
+    origin: originStr,
+    country,
+    region,
+    process: String(raw.process || (raw.decaf ? "Decaf" : "Мита / Натуральна")),
+    variety: String(raw.variety || (species === "Робуста" ? "Robusta / Blend" : "Arabica Specialty")),
+    altitude: String(raw.altitude || "1 400–1 900 м"),
+    species,
+    roast_level: roastLevel,
+    roast_label: roastLabel,
+    acidity: raw.acidity !== null && raw.acidity !== undefined ? Number(raw.acidity) : 5,
+    bitterness: raw.bitterness !== null && raw.bitterness !== undefined ? Number(raw.bitterness) : 5,
+    body: Number(raw.body ?? 7),
+    aroma: Number(raw.aroma ?? 7.5),
+    decaf: Boolean(raw.decaf),
+    methods,
+    descriptors,
+    notes: notesStr,
+    description: String(raw.description || `Збалансований спешелті-лот (${originStr}) із виразними нотами: ${notesStr.toLowerCase()}.`),
+    price,
+    weight: String(raw.weight || "250 г"),
+    popularity: Number(raw.popularity ?? 85),
+    recipes,
+    matchScore,
+    reasons
+  };
+}
+
+async function apiRequest(url, options = {}) {
+  const res = await fetch(url, {
+    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+    ...options
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    let errMsg = `HTTP ${res.status}`;
+    if (typeof data.detail === "string") {
+      errMsg = data.detail;
+    } else if (Array.isArray(data.detail)) {
+      errMsg = data.detail.map(e => e.msg || JSON.stringify(e)).join("; ");
+    } else if (data.error) {
+      errMsg = data.error;
+    }
+    throw new Error(errMsg);
+  }
+  return data;
+}
+
+function getActiveProfile() {
+  if (state.currentUser && state.currentUser.profile) return state.currentUser.profile;
+  return state.guestProfile;
+}
+
+function updateHeaderUI() {
+  const btn = document.getElementById("header-user-btn");
+  const adminTab = document.getElementById("nav-admin-tab");
+  const cabAdminBtn = document.getElementById("cab-open-admin-btn");
+  const role = getUserRole();
+
+  if (state.currentUser && state.currentUser.user) {
+    const u = state.currentUser.user;
+    const roleBadge = role === "admin" ? " · Адмін" : (role === "editor" ? " · Редактор" : "");
+    btn.textContent = `👤 ${u.name || u.email.split("@")[0]}${roleBadge}`;
+  } else {
+    btn.textContent = "Гість · Увійти";
+  }
+
+  const isStaff = (role === "admin" || role === "editor");
+  if (adminTab) {
+    adminTab.style.display = isStaff ? "flex" : "none";
+    adminTab.innerHTML = role === "admin"
+      ? `<span class="num">05</span> Адмін-панель`
+      : `<span class="num">05</span> Адмін / Редактор`;
+  }
+  if (cabAdminBtn) {
+    cabAdminBtn.style.display = isStaff ? "inline-flex" : "none";
+  }
+}
+
+function handleHeaderUserClick() {
+  if (state.currentUser) switchTab("cabinet");
+  else openAuthModal("login");
+}
+
+function openAuthModal(mode = "login") {
+  switchAuthTab(mode);
+  document.getElementById("auth-error").style.display = "none";
+  document.getElementById("auth-modal").classList.add("open");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+function switchAuthTab(mode) {
+  state.authMode = mode;
+  document.getElementById("tab-login").classList.toggle("active", mode === "login");
+  document.getElementById("tab-register").classList.toggle("active", mode === "register");
+  document.getElementById("field-name").style.display = mode === "register" ? "block" : "none";
+  document.getElementById("auth-submit-btn").textContent = mode === "register" ? "Створити акаунт" : "Увійти в кабінет";
+}
+
+async function submitAuth(e) {
+  e.preventDefault();
+  const email = document.getElementById("auth-email").value.trim().toLowerCase();
+  const password = document.getElementById("auth-pass").value;
+  const name = document.getElementById("auth-name").value.trim() || email.split("@")[0];
+  const errEl = document.getElementById("auth-error");
+  errEl.style.display = "none";
+
+  try {
+    const endpoint = state.authMode === "register" ? "/api/auth/register" : "/api/auth/login";
+    const userState = await apiRequest(endpoint, {
+      method: "POST",
+      body: JSON.stringify({ email, password, name })
+    });
+    state.currentUser = userState;
+    localStorage.setItem(STORAGE_USER_ID_KEY, String(userState.user.id));
+
+    if (state.authMode === "register" && state.guestProfile) {
+      state.currentUser = await apiRequest("/api/profile", {
+        method: "POST",
+        body: JSON.stringify({
+          user_id: userState.user.id,
+          ...state.guestProfile
+        })
+      });
+    }
+
+    closeModal("auth-modal");
+    updateHeaderUI();
+    showToast(state.authMode === "register"
+      ? `Акаунт створено у SQLite. Вітаємо, ${state.currentUser.user.name}!`
+      : `Ви увійшли як ${state.currentUser.user.name}`);
+
+    if (state.pendingAction) {
+      const fn = state.pendingAction;
+      state.pendingAction = null;
+      await fn();
+    }
+    await fetchRecommendations();
+    refreshAllViews();
+  } catch (err) {
+    errEl.textContent = err.message || "Помилка авторизації";
+    errEl.style.display = "block";
+  }
+}
+
+async function quickDemoLogin() {
+  await quickRoleLogin("user");
+}
+
+async function quickRoleLogin(role = "user") {
+  const creds = {
+    user: { email: "demo@coffee.ua", password: "demo", name: "Демо-користувач" },
+    editor: { email: "editor@coffee.ua", password: "editor", name: "Олена (Редактор)" },
+    admin: { email: "admin@coffee.ua", password: "admin", name: "Адміністратор" }
+  }[role] || { email: "demo@coffee.ua", password: "demo", name: "Демо-користувач" };
+
+  const errEl = document.getElementById("auth-error");
+  if (errEl) errEl.style.display = "none";
+
+  try {
+    let userState;
+    try {
+      userState = await apiRequest("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify({ email: creds.email, password: creds.password })
+      });
+    } catch {
+      userState = await apiRequest("/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify({ email: creds.email, password: creds.password, name: creds.name, role })
+      });
+      userState = await apiRequest("/api/profile", {
+        method: "POST",
+        body: JSON.stringify({
+          user_id: userState.user.id,
+          acidity: 7,
+          bitterness: 3,
+          roast: 4,
+          method: "V60",
+          decaf: false
+        })
+      });
+    }
+    state.currentUser = userState;
+    localStorage.setItem(STORAGE_USER_ID_KEY, String(userState.user.id));
+    closeModal("auth-modal");
+    updateHeaderUI();
+    showToast(`Вхід виконано: ${creds.name}`);
+    if (state.pendingAction) {
+      const fn = state.pendingAction;
+      state.pendingAction = null;
+      await fn();
+    }
+    await fetchRecommendations();
+    refreshAllViews();
+    if (role === "editor" || role === "admin") {
+      switchTab("admin");
+    }
+  } catch (err) {
+    if (errEl) {
+      errEl.textContent = err.message || "Не вдалося виконати вхід";
+      errEl.style.display = "block";
+    }
+    showToast(err.message || "Помилка входу");
+  }
+}
+
+async function logoutUser() {
+  state.currentUser = null;
+  state.adminWorkspace = null;
+  localStorage.removeItem(STORAGE_USER_ID_KEY);
+  updateHeaderUI();
+  showToast("Ви вийшли з акаунту (режим Гостя)");
+  await fetchRecommendations();
+  if (document.getElementById("view-admin").style.display !== "none") {
+    switchTab("catalog");
+  } else {
+    refreshAllViews();
+  }
+}
+
+function requireAuth(actionFn) {
+  if (state.currentUser && state.currentUser.user) {
+    actionFn();
+  } else {
+    state.pendingAction = actionFn;
+    openAuthModal("login");
+    showToast("Увійдіть або зареєструйтеся, щоб зберігати дані у БД");
+  }
+}
+
+function localFallbackRank() {
+  const profile = getActiveProfile();
+  if (state.fallbackMode || !profile) {
+    return [...CATALOG].sort((a, b) => b.popularity - a.popularity).map(it => ({
+      ...it,
+      matchScore: null,
+      reasons: ["Популярний лот каталогу"]
+    }));
+  }
+  return CATALOG.map(item => {
+    const diffA = Math.abs(item.acidity - profile.acidity) / 10;
+    const diffB = Math.abs(item.bitterness - profile.bitterness) / 10;
+    const diffR = Math.abs(item.roast_level - profile.roast) / 10;
+    const methodBonus = item.methods.includes(profile.method) ? 0.1 : -0.1;
+    const raw = Math.max(0, Math.min(1, 1 - (diffA * 0.35 + diffB * 0.3 + diffR * 0.25) + methodBonus));
+    const pct = Math.max(55, Math.min(98, Math.round(raw * 100)));
+    return { ...item, matchScore: pct, reasons: ["Локальний розрахунок схожості"] };
+  }).sort((a, b) => b.matchScore - a.matchScore);
+}
+
+async function reloadCatalogData() {
+  const catData = await apiRequest("/api/catalog");
+  if (Array.isArray(catData.items)) {
+    CATALOG = catData.items.map((raw, idx) => normalizeLot(raw, idx));
+    if (!state.selectedId && CATALOG.length) state.selectedId = CATALOG[0].id;
+  }
+}
+
+async function fetchRecommendations() {
+  const profile = getActiveProfile();
+  const isFallback = state.fallbackMode || !profile;
+
+  try {
+    const payload = {
+      user_id: state.currentUser ? state.currentUser.user.id : null,
+      profile: profile || null,
+      ratings: state.currentUser ? (state.currentUser.ratings || {}) : {},
+      dislikes: state.currentUser ? (state.currentUser.dislikes || []) : [],
+      fallback_mode: isFallback
+    };
+    const data = await apiRequest("/api/recommend", {
+      method: "POST",
+      body: JSON.stringify(payload)
+    });
+    if (Array.isArray(data.items) && data.items.length) {
+      RANKED_ITEMS = data.items.map((raw, idx) => {
+        const norm = normalizeLot(raw, idx);
+        if (isFallback) norm.matchScore = null;
+        return norm;
+      });
+      if (!state.selectedId && RANKED_ITEMS.length) state.selectedId = RANKED_ITEMS[0].id;
+      return;
+    }
+  } catch (err) {
+    console.warn("Fallback to local ranking:", err);
+  }
+  RANKED_ITEMS = localFallbackRank();
+  if (!state.selectedId && RANKED_ITEMS.length) state.selectedId = RANKED_ITEMS[0].id;
+}
+
+async function bootstrapApp() {
+  try {
+    const savedGuest = localStorage.getItem(STORAGE_GUEST_PROF_KEY);
+    if (savedGuest) state.guestProfile = JSON.parse(savedGuest);
+  } catch {}
+
+  try {
+    const health = await apiRequest("/api/health");
+    if (health && health.status === "ok") {
+      apiConnected = true;
+      document.getElementById("api-dot").classList.add("live");
+      document.getElementById("api-status-text").textContent = "FastAPI + SQLite активні";
+    }
+  } catch {
+    apiConnected = false;
+    document.getElementById("api-status-text").textContent = "Сервер недоступний";
+  }
+
+  try {
+    await reloadCatalogData();
+  } catch (err) {
+    console.error("Failed to load /api/catalog:", err);
+  }
+
+  const savedUserId = localStorage.getItem(STORAGE_USER_ID_KEY);
+  if (savedUserId) {
+    try {
+      state.currentUser = await apiRequest(`/api/users/${Number(savedUserId)}`);
+    } catch {
+      localStorage.removeItem(STORAGE_USER_ID_KEY);
+    }
+  }
+
+  updateHeaderUI();
+  await fetchRecommendations();
+  switchTab("profile");
+}
+
+function switchTab(tab) {
+  ["catalog", "profile", "detail", "cabinet", "admin"].forEach(t => {
+    const el = document.getElementById("view-" + t);
+    if (el) el.style.display = (t === tab) ? "block" : "none";
+  });
+  document.querySelectorAll(".nav-tab").forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tab));
+  if (tab === "profile") loadProfileIntoForm();
+  if (tab === "catalog") renderCatalog();
+  if (tab === "detail") renderDetail();
+  if (tab === "cabinet") renderCabinet();
+  if (tab === "admin") renderAdminView();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function loadProfileIntoForm() {
+  const p = getActiveProfile() || { acidity: 6, bitterness: 4, roast: 5, method: "V60", decaf: false };
+  document.getElementById("inp-acidity").value = p.acidity;
+  document.getElementById("inp-bitterness").value = p.bitterness;
+  document.getElementById("inp-roast").value = p.roast;
+  document.getElementById("inp-decaf").checked = Boolean(p.decaf);
+  syncProfileLabels();
+  selectMethod(p.method || "V60");
+}
+
+function syncProfileLabels() {
+  document.getElementById("lbl-acidity").textContent = document.getElementById("inp-acidity").value + "/10";
+  document.getElementById("lbl-bitterness").textContent = document.getElementById("inp-bitterness").value + "/10";
+  document.getElementById("lbl-roast").textContent = document.getElementById("inp-roast").value + "/10";
+}
+
+function readFormProfile() {
+  const selectedMethodEl = document.querySelector(".method-card.selected");
+  return {
+    acidity: Number(document.getElementById("inp-acidity").value),
+    bitterness: Number(document.getElementById("inp-bitterness").value),
+    roast: Number(document.getElementById("inp-roast").value),
+    method: selectedMethodEl ? selectedMethodEl.dataset.method : "V60",
+    decaf: document.getElementById("inp-decaf").checked
+  };
+}
+
+function selectMethod(m) {
+  state.selectedRecipeTab = m;
+  document.querySelectorAll(".method-card").forEach(c => c.classList.toggle("selected", c.dataset.method === m));
+}
+
+async function applyGuestPreview() {
+  state.guestProfile = readFormProfile();
+  localStorage.setItem(STORAGE_GUEST_PROF_KEY, JSON.stringify(state.guestProfile));
+  state.fallbackMode = false;
+  document.getElementById("fallback-toggle").checked = false;
+  await fetchRecommendations();
+  showToast("Показано гостьовий ML-підбір (без збереження в БД)");
+  switchTab("catalog");
+}
+
+function saveProfileAction() {
+  const prof = readFormProfile();
+  requireAuth(async () => {
+    try {
+      state.currentUser = await apiRequest("/api/profile", {
+        method: "POST",
+        body: JSON.stringify({
+          user_id: state.currentUser.user.id,
+          ...prof
+        })
+      });
+      state.fallbackMode = false;
+      document.getElementById("fallback-toggle").checked = false;
+      await fetchRecommendations();
+      showToast("Смаковий профіль збережено у SQLite!");
+      switchTab("catalog");
+    } catch (err) {
+      showToast("Помилка збереження: " + err.message);
+    }
+  });
+}
+
+async function toggleFallback(checked) {
+  state.fallbackMode = checked;
+  await fetchRecommendations();
+  renderCatalog();
+}
+
+function toggleFavorite(id, e) {
+  if (e) e.stopPropagation();
+  const itemId = String(id);
+  requireAuth(async () => {
+    try {
+      const wasFav = (state.currentUser.favorites || []).includes(itemId);
+      state.currentUser = await apiRequest("/api/interact", {
+        method: "POST",
+        body: JSON.stringify({
+          user_id: state.currentUser.user.id,
+          item_id: itemId,
+          toggle_favorite: true
+        })
+      });
+      showToast(wasFav ? "Видалено з обраного" : "Закріплено в обраному (SQLite)!");
+      refreshAllViews();
+    } catch (err) {
+      showToast("Помилка: " + err.message);
+    }
+  });
+}
+
+function rateCoffee(id, stars) {
+  const itemId = String(id);
+  requireAuth(async () => {
+    try {
+      state.currentUser = await apiRequest("/api/interact", {
+        method: "POST",
+        body: JSON.stringify({
+          user_id: state.currentUser.user.id,
+          item_id: itemId,
+          rating: Number(stars)
+        })
+      });
+      await fetchRecommendations();
+      showToast(`Оцінку ${stars}/5 збережено — ML перерахував рекомендації`);
+      refreshAllViews();
+    } catch (err) {
+      showToast("Помилка: " + err.message);
+    }
+  });
+}
+
+function getUserSavedRecipesList() {
+  if (!state.currentUser) return [];
+  return state.currentUser.saved_recipes || state.currentUser.savedRecipes || [];
+}
+
+function saveRecipeToCabinet(itemId, lotName, method) {
+  requireAuth(async () => {
+    try {
+      const label = `${lotName} · ${method}`;
+      const existing = getUserSavedRecipesList();
+      const alreadySaved = existing.includes(label);
+      state.currentUser = await apiRequest("/api/interact", {
+        method: "POST",
+        body: JSON.stringify({
+          user_id: state.currentUser.user.id,
+          item_id: String(itemId),
+          saved_recipe: label
+        })
+      });
+      showToast(alreadySaved ? `Рецепт «${label}» видалено з кабінету` : `Рецепт «${label}» збережено у кабінеті`);
+      refreshAllViews();
+    } catch (err) {
+      showToast("Помилка: " + err.message);
+    }
+  });
+}
+
+function openSavedRecipe(lotId, methodName) {
+  const targetId = String(lotId || "");
+  let lot = CATALOG.find(x => String(x.id) === targetId) || RANKED_ITEMS.find(x => String(x.id) === targetId);
+  if (!lot) {
+    showToast("Лот не знайдено у відкритому каталозі");
+    return;
+  }
+  state.selectedId = String(lot.id);
+  const availableMethods = Object.keys(lot.recipes || {});
+  if (methodName && availableMethods.includes(methodName)) {
+    state.selectedRecipeTab = methodName;
+  } else if (availableMethods.length) {
+    state.selectedRecipeTab = availableMethods[0];
+  }
+  switchTab("detail");
+}
+
+function openExplainModal(id, e) {
+  if (e) e.stopPropagation();
+  const item = RANKED_ITEMS.find(x => String(x.id) === String(id));
+  const profile = getActiveProfile();
+  if (!item || !profile) return;
+
+  const factors = item.reasons && item.reasons.length
+    ? item.reasons.join(", ")
+    : `кислотність ${item.acidity}/10, гіркота ${item.bitterness}/10, обсмаження ${item.roast_level}/10`;
+
+  document.getElementById("modal-title").textContent = `${item.name} — ${item.matchScore}% збігу зі смаком`;
+  document.getElementById("modal-body").innerHTML = `ML-двигун порівняв ваш смаковий профіль (кислотність ${profile.acidity}/10, гіркота ${profile.bitterness}/10, метод ${profile.method}) із вектором лоту.<br><br><strong>Фактори схожості:</strong> ${factors}.`;
+  document.getElementById("modal-dislike-btn").onclick = () => {
+    requireAuth(async () => {
+      try {
+        state.currentUser = await apiRequest("/api/interact", {
+          method: "POST",
+          body: JSON.stringify({
+            user_id: state.currentUser.user.id,
+            item_id: String(item.id),
+            toggle_dislike: true
+          })
+        });
+        closeModal("explain-modal");
+        await fetchRecommendations();
+        renderCatalog();
+        showToast("Враховано у ML-профілі");
+      } catch (err) {
+        showToast("Помилка: " + err.message);
+      }
+    });
+  };
+  document.getElementById("explain-modal").classList.add("open");
+}
+
+function openDetail(id) {
+  state.selectedId = String(id);
+  switchTab("detail");
+}
+
+function escapeAttr(str) {
+  return String(str).split("\\").join("\\\\").split("'").join("\\'");
+}
+
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function renderCardHTML(item, isTopRec = false) {
+  const favs = state.currentUser ? (state.currentUser.favorites || []) : [];
+  const isFav = favs.includes(String(item.id));
+  const badgeHtml = item.matchScore !== null
+    ? `<div class="match-badge" onclick="openExplainModal('${escapeAttr(item.id)}', event)">${item.matchScore}% збіг ⓘ</div>`
+    : `<div class="match-badge">Популярне</div>`;
+
+  const originHeader = [item.country, item.region].filter(Boolean).join(" · ").toUpperCase();
+  const notesLine = item.notes || item.descriptors.join(" · ").toLowerCase();
+
+  return `
+    <div class="coffee-card ${isTopRec ? '' : 'vertical'}" onclick="openDetail('${escapeAttr(item.id)}')">
+      <div class="art-box">
+        ${badgeHtml}
+        <button class="fav-btn" title="Закріпити в обраному" onclick="toggleFavorite('${escapeAttr(item.id)}', event)">${isFav ? '♥' : '♡'}</button>
+        <div class="pack-label"><span class="small">COFFEE</span><span class="initial">${(item.name || "C")[0]}</span><span class="small">250 G</span></div>
+      </div>
+      <div class="card-body">
+        <div>
+          <div class="card-origin">${escapeHtml(originHeader)}</div>
+          <h3 class="card-name">${escapeHtml(item.name)}</h3>
+          <p class="card-notes">${escapeHtml(notesLine)}</p>
+        </div>
+        <div class="card-footer">
+          <span style="color:var(--muted);">${escapeHtml(item.roast_label)}</span>
+          <span class="price">₴ ${item.price}</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderCatalog() {
+  const scored = RANKED_ITEMS.length ? RANKED_ITEMS : CATALOG;
+  const profile = getActiveProfile();
+  const isFallback = state.fallbackMode || !profile;
+
+  document.getElementById("rec-eyebrow").textContent = isFallback
+    ? (state.fallbackMode ? "РЕЗЕРВНИЙ РЕЖИМ · POPULAR & NEW" : "ГОСТЬОВИЙ РЕЖИМ · ПОПУЛЯРНІ ЛОТИ")
+    : "ПЕРСОНАЛЬНА ML-ДОБІРКА";
+  document.getElementById("rec-title").textContent = isFallback ? "Популярні та нові сорти" : "Збігається з вашим смаком";
+  document.getElementById("rec-sub").textContent = isFallback
+    ? "Налаштуйте смаковий профіль або вимкніть резервний режим, щоб активувати векторне ML-ранжування."
+    : `Підібрано під ваш профіль (кислотність ${profile.acidity}/10, гіркота ${profile.bitterness}/10, метод ${profile.method}).`;
+
+  document.getElementById("top-recs-grid").innerHTML = scored.slice(0, 3).map(x => renderCardHTML(x, true)).join("");
+
+  const q = document.getElementById("search-box").value.trim().toLowerCase();
+  const sortMode = document.getElementById("sort-box").value;
+  const checkedSpecies = [...document.querySelectorAll(".flt-species:checked")].map(el => el.value);
+  const checkedRoasts = [...document.querySelectorAll(".flt-roast:checked")].map(el => el.value);
+  const checkedMethods = [...document.querySelectorAll(".flt-method:checked")].map(el => el.value);
+  const decafOnly = document.getElementById("flt-decaf").checked;
+  const lowAcidOnly = document.getElementById("flt-low-acid").checked;
+
+  let filtered = scored.filter(item => {
+    const searchHaystack = `${item.name} ${item.origin} ${item.notes} ${item.descriptors.join(" ")}`.toLowerCase();
+    if (q && !searchHaystack.includes(q)) return false;
+    if (checkedSpecies.length && !checkedSpecies.includes(item.species)) return false;
+    if (checkedRoasts.length && !checkedRoasts.includes(item.roast_label)) return false;
+    if (checkedMethods.length && !checkedMethods.some(m => item.methods.includes(m))) return false;
+    if (decafOnly && !item.decaf) return false;
+    if (lowAcidOnly && item.acidity > 6) return false;
+    return true;
+  });
+
+  if (sortMode === "price_asc") filtered.sort((a, b) => a.price - b.price);
+  if (sortMode === "price_desc") filtered.sort((a, b) => b.price - a.price);
+  if (sortMode === "acid_desc") filtered.sort((a, b) => b.acidity - a.acidity);
+
+  document.getElementById("found-count").textContent = `Знайдено: ${filtered.length} лотів`;
+  document.getElementById("all-lots-grid").innerHTML = filtered.length === 0
+    ? `<div class="panel" style="grid-column: span 3; text-align:center;"><p style="margin-bottom:14px;">За обраними фільтрами лотів не знайдено.</p><button class="btn-primary" onclick="resetFilters()">Скинути фільтри</button></div>`
+    : filtered.map(x => renderCardHTML(x, false)).join("");
+}
+
+function resetFilters() {
+  document.getElementById("search-box").value = "";
+  document.getElementById("sort-box").value = "rec";
+  document.querySelectorAll(".flt-species").forEach(el => el.checked = true);
+  document.querySelectorAll(".flt-roast, .flt-method").forEach(el => el.checked = false);
+  document.getElementById("flt-decaf").checked = false;
+  document.getElementById("flt-low-acid").checked = false;
+  renderCatalog();
+}
+
+function renderDetail() {
+  const list = RANKED_ITEMS.length ? RANKED_ITEMS : CATALOG;
+  if (!list.length) return;
+  const item = list.find(x => String(x.id) === String(state.selectedId)) || list[0];
+  const availableTabs = Object.keys(item.recipes);
+  const rTab = availableTabs.includes(state.selectedRecipeTab) ? state.selectedRecipeTab : availableTabs[0];
+  const rec = item.recipes[rTab];
+  const currentRating = state.currentUser ? (state.currentUser.ratings[String(item.id)] || 0) : 0;
+  const isFav = state.currentUser ? (state.currentUser.favorites || []).includes(String(item.id)) : false;
+  const metaLine = [item.country, item.region, item.process].filter(Boolean).join(" · ").toUpperCase();
+  const savedList = getUserSavedRecipesList();
+  const isRecipeSaved = savedList.includes(`${item.name} · ${rTab}`);
+
+  document.getElementById("detail-hero-box").innerHTML = `
+    <div class="art-box" style="min-height:360px;">
+      <div class="pack-label" style="width:118px; height:168px;"><span class="small">COFFEE</span><span class="initial" style="font-size:54px;">${(item.name || "C")[0]}</span><span class="small">250 G</span></div>
+      <span style="position:absolute; bottom:14px; left:16px; font-size:11px; color:var(--muted);">${escapeHtml(item.lot_code)}</span>
+    </div>
+    <div style="padding:30px; display:flex; flex-direction:column; justify-content:space-between;">
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="eyebrow">${escapeHtml(metaLine)}</span>
+          ${item.matchScore !== null ? `<span class="val-box">${item.matchScore}% збіг</span>` : ''}
+        </div>
+        <h1 class="page-title" style="font-size:42px; margin:6px 0 12px;">${escapeHtml(item.name)}</h1>
+        <p style="color:var(--muted); font-size:15px; line-height:1.5; margin:0;">${escapeHtml(item.description)}</p>
+        <div class="specs-grid">
+          <div><div class="spec-label">ПОХОДЖЕННЯ</div><div class="spec-val">${escapeHtml(item.origin)}</div></div>
+          <div><div class="spec-label">МЕТОДИ</div><div class="spec-val">${escapeHtml(item.methods.join(", "))}</div></div>
+          <div><div class="spec-label">АРОМАТ / ТІЛО</div><div class="spec-val">${item.aroma}/10 · ${item.body}/10</div></div>
+          <div><div class="spec-label">ОБСМАЖЕННЯ</div><div class="spec-val">${escapeHtml(item.roast_label.replace(' обсмаження',''))}</div></div>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+        <div>
+          <div style="font-family:'Cormorant Garamond',serif; font-size:32px; font-weight:600;">₴ ${item.price}</div>
+          <div style="font-size:12px; color:var(--muted);">${escapeHtml(item.weight)} · у зернах</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="stars-select" title="Оцінити лот">${[1,2,3,4,5].map(s => `<button onclick="rateCoffee('${escapeAttr(item.id)}', ${s})">${s <= currentRating ? '★' : '☆'}</button>`).join('')}</div>
+          <button class="btn-primary" onclick="toggleFavorite('${escapeAttr(item.id)}');">${isFav ? 'Закріплено ♥' : 'Закріпити в обране →'}</button>
+        </div>
+      </div>
+    </div>`;
+
+  document.getElementById("detail-bottom-box").innerHTML = `
+    <div class="panel">
+      <div class="eyebrow">СМАКОВИЙ ПРОФІЛЬ ЛОТУ</div>
+      <h2 class="serif" style="font-size:28px; margin:0 0 14px;">Дескриптори та баланс</h2>
+      <div style="margin-bottom:18px;">${item.descriptors.map(d => `<span class="tag-chip">${escapeHtml(d)}</span>`).join('')}</div>
+      <div class="slider-row" style="padding:10px 0;"><div class="slider-top" style="margin-bottom:6px;"><span>Кислотність</span><span>${item.acidity}/10</span></div><div class="progress-track"><div class="progress-fill" style="width:${item.acidity*10}%"></div></div></div>
+      <div class="slider-row" style="padding:10px 0;"><div class="slider-top" style="margin-bottom:6px;"><span>Гіркота</span><span>${item.bitterness}/10</span></div><div class="progress-track"><div class="progress-fill" style="width:${item.bitterness*10}%"></div></div></div>
+      <div class="slider-row" style="padding:10px 0;"><div class="slider-top" style="margin-bottom:6px;"><span>Тіло (щільність)</span><span>${item.body}/10</span></div><div class="progress-track"><div class="progress-fill" style="width:${item.body*10}%"></div></div></div>
+    </div>
+    <div class="panel">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div class="eyebrow" style="margin:0;">РЕЦЕПТ ПРИГОТУВАННЯ</div>
+        <button class="btn-outline" style="padding:6px 12px; font-size:12px;" onclick="saveRecipeToCabinet('${escapeAttr(item.id)}', '${escapeAttr(item.name)}', '${escapeAttr(rTab)}')">${isRecipeSaved ? '✓ Рецепт збережено' : '+ Зберегти рецепт'}</button>
+      </div>
+      <div class="recipe-tabs">
+        ${availableTabs.map(t => `<button class="recipe-tab ${t === rTab ? 'active' : ''}" onclick="state.selectedRecipeTab='${escapeAttr(t)}'; renderDetail();">${escapeHtml(t)}</button>`).join('')}
+      </div>
+      <div class="brew-params">
+        <div class="val-box">Кава: <strong>${escapeHtml(rec.coffee)}</strong></div>
+        <div class="val-box">Вода: <strong>${escapeHtml(rec.water)}</strong></div>
+        <div class="val-box">Темп.: <strong>${escapeHtml(rec.temp)}</strong></div>
+        <div class="val-box">Час: <strong>${escapeHtml(rec.time)}</strong></div>
+      </div>
+      <ol style="padding-left:18px; margin:0; font-size:14px; line-height:1.65; color:var(--ink);">
+        ${rec.steps.map(st => `<li>${escapeHtml(st)}</li>`).join('')}
+      </ol>
+    </div>`;
+}
+
+function renderCabinet() {
+  const guestEl = document.getElementById("cabinet-guest-banner");
+  const userEl = document.getElementById("cabinet-user-content");
+  if (!state.currentUser || !state.currentUser.user) {
+    guestEl.style.display = "block";
+    userEl.style.display = "none";
+    return;
+  }
+  guestEl.style.display = "none";
+  userEl.style.display = "block";
+
+  const uInfo = state.currentUser.user;
+  const role = getUserRole();
+  const roleLabel = role === "admin" ? "Адміністратор" : (role === "editor" ? "Редактор" : "Користувач");
+  const p = state.currentUser.profile;
+  document.getElementById("cab-greeting").textContent = `Вітаємо, ${uInfo.name || uInfo.email.split("@")[0]}`;
+  document.getElementById("cab-email").textContent = `Акаунт: ${uInfo.email} · Роль: ${roleLabel} · Синхронізовано з coffee.db (SQLite)`;
+
+  if (p) {
+    document.getElementById("cab-archetype").textContent = p.acidity >= 7 ? "Яскравий дослідник" : (p.bitterness >= 6 ? "Поціновувач класики" : "Збалансований гурман");
+    document.getElementById("cab-bars").innerHTML = `
+      <div class="slider-row" style="padding:8px 0;"><div class="slider-top" style="margin-bottom:6px;"><span>Кислотність</span><span>${p.acidity}/10</span></div><div class="progress-track"><div class="progress-fill" style="width:${p.acidity*10}%"></div></div></div>
+      <div class="slider-row" style="padding:8px 0;"><div class="slider-top" style="margin-bottom:6px;"><span>Гіркота</span><span>${p.bitterness}/10</span></div><div class="progress-track"><div class="progress-fill" style="width:${p.bitterness*10}%"></div></div></div>
+      <div class="slider-row" style="padding:8px 0;"><div class="slider-top" style="margin-bottom:6px;"><span>Обсмаження</span><span>${p.roast}/10</span></div><div class="progress-track"><div class="progress-fill" style="width:${p.roast*10}%"></div></div></div>`;
+    document.getElementById("cab-tags").innerHTML = `<span class="tag-chip">Метод: ${escapeHtml(p.method)}</span><span class="tag-chip">Декаф: ${p.decaf ? 'Так' : 'Ні'}</span>`;
+  } else {
+    document.getElementById("cab-archetype").textContent = "Профіль ще не заповнено";
+    document.getElementById("cab-bars").innerHTML = `<p style="color:var(--muted); font-size:14px;">Перейдіть у вкладку «Смаковий профіль», щоб налаштувати вподобання.</p>`;
+    document.getElementById("cab-tags").innerHTML = "";
+  }
+
+  const favIds = state.currentUser.favorites || [];
+  const ratingEntries = Object.entries(state.currentUser.ratings || {});
+  const savedRecs = getUserSavedRecipesList();
+  const savedDetails = state.currentUser.saved_recipe_details || [];
+
+  document.getElementById("stat-rated").textContent = ratingEntries.length;
+  document.getElementById("stat-favs").textContent = favIds.length;
+  document.getElementById("stat-recipes").textContent = savedRecs.length;
+
+  document.getElementById("favs-list").innerHTML = favIds.length === 0
+    ? `<div class="panel" style="color:var(--muted); font-size:14px;">Поки немає закріплених лотів. Натисніть ♡ на картці кави.</div>`
+    : favIds.map(id => {
+        const lot = CATALOG.find(x => String(x.id) === String(id));
+        if (!lot) return "";
+        return `<div class="history-row"><div><strong>${escapeHtml(lot.name)}</strong><div style="font-size:12px; color:var(--muted);">${escapeHtml(lot.origin)} · ${escapeHtml(lot.roast_label)}</div></div><div style="display:flex; gap:8px;"><button class="btn-outline" onclick="openDetail('${escapeAttr(lot.id)}')">Відкрити</button><button class="btn-outline" onclick="toggleFavorite('${escapeAttr(lot.id)}')">✕</button></div></div>`;
+      }).join("");
+
+  const historyItems = [
+    ...ratingEntries.map(([id, stars]) => {
+      const lot = CATALOG.find(x => String(x.id) === String(id));
+      const title = lot ? lot.name : `Лот #${id}`;
+      return `<div class="history-row"><span>Оцінка: <strong>${escapeHtml(title)}</strong></span><span>${'★'.repeat(stars)} (${stars}/5)</span></div>`;
+    }),
+    ...savedRecs.map(r => {
+      const detail = savedDetails.find(d => d.label === r);
+      const parts = String(r).split(" · ");
+      const lotName = parts[0] || r;
+      const methodName = (detail && detail.method) || parts[1] || "V60";
+      const lot = (detail && CATALOG.find(x => String(x.id) === String(detail.item_id)))
+        || CATALOG.find(x => x.name === lotName)
+        || CATALOG.find(x => x.name.toLowerCase() === String(lotName).toLowerCase());
+      const openCall = lot
+        ? `openSavedRecipe('${escapeAttr(lot.id)}', '${escapeAttr(methodName)}')`
+        : `showToast('Лот «${escapeAttr(lotName)}» зараз не опубліковано')`;
+      const removeCall = lot
+        ? `saveRecipeToCabinet('${escapeAttr(lot.id)}', '${escapeAttr(lot.name)}', '${escapeAttr(methodName)}')`
+        : "";
+      return `<div class="history-row"><div><span>Рецепт: <strong>${escapeHtml(r)}</strong></span></div><div style="display:flex; gap:6px;"><button type="button" class="btn-outline" style="padding:6px 12px; font-size:12px;" onclick="${openCall}">Відкрити рецепт</button>${removeCall ? `<button type="button" class="btn-outline" style="padding:6px 10px; font-size:12px;" title="Видалити рецепт" onclick="${removeCall}">✕</button>` : ''}</div></div>`;
+    })
+  ];
+
+  document.getElementById("history-list").innerHTML = historyItems.length === 0
+    ? `<div class="panel" style="color:var(--muted); font-size:14px;">Оцінюйте сорти або зберігайте рецепти на сторінці лоту.</div>`
+    : historyItems.join("");
+}
+
+/* ==================== ADMIN & EDITOR WORKSPACE ==================== */
+
+let adminRecipesDraft = {};
+let userSearchDebounceTimer = null;
+
+function cacheCurrentRecipeInputs() {
+  const m = document.getElementById("adm-recipe-method").value;
+  const coffee = document.getElementById("adm-rec-coffee").value.trim();
+  const water = document.getElementById("adm-rec-water").value.trim();
+  const temp = document.getElementById("adm-rec-temp").value.trim();
+  const time = document.getElementById("adm-rec-time").value.trim();
+  const stepsRaw = document.getElementById("adm-rec-steps").value;
+  const steps = stepsRaw.split("\n").map(s => s.trim()).filter(Boolean);
+
+  if (!coffee && !water && !temp && !time && !steps.length) {
+    delete adminRecipesDraft[m];
+    return;
+  }
+  const base = DEFAULT_RECIPE_TEMPLATES[m] || DEFAULT_RECIPE_TEMPLATES["V60"];
+  adminRecipesDraft[m] = {
+    coffee: coffee || base.coffee,
+    water: water || base.water,
+    temp: temp || base.temp,
+    time: time || base.time,
+    steps: steps.length ? steps : base.steps
+  };
+}
+
+function syncRecipeFieldsFromCache() {
+  const m = document.getElementById("adm-recipe-method").value;
+  const rec = adminRecipesDraft[m];
+  document.getElementById("adm-rec-coffee").value = rec ? (rec.coffee || "") : "";
+  document.getElementById("adm-rec-water").value = rec ? (rec.water || "") : "";
+  document.getElementById("adm-rec-temp").value = rec ? (rec.temp || "") : "";
+  document.getElementById("adm-rec-time").value = rec ? (rec.time || "") : "";
+  document.getElementById("adm-rec-steps").value = (rec && Array.isArray(rec.steps)) ? rec.steps.join("\n") : "";
+}
+
+async function loadAdminWorkspace() {
+  const role = getUserRole();
+  if (!state.currentUser || (role !== "editor" && role !== "admin")) return;
+  try {
+    const uq = (document.getElementById("admin-user-search")?.value || "").trim();
+    const ur = document.getElementById("admin-user-role-filter")?.value || "all";
+    const qs = new URLSearchParams({
+      actor_id: String(state.currentUser.user.id),
+      user_q: uq,
+      user_role: ur,
+      user_limit: "50"
+    });
+    state.adminWorkspace = await apiRequest(`/api/admin/workspace?${qs.toString()}`);
+    ALL_CATALOG_WITH_DRAFTS = state.adminWorkspace.items || [];
+    populateAdminDictionaries();
+    renderAdminWorkspaceContent();
+  } catch (err) {
+    showToast("Помилка завантаження робочого розділу: " + err.message);
+  }
+}
+
+function debouncedSearchAdminUsers() {
+  clearTimeout(userSearchDebounceTimer);
+  userSearchDebounceTimer = setTimeout(() => {
+    searchAdminUsers();
+  }, 220);
+}
+
+async function searchAdminUsers() {
+  if (!state.currentUser || getUserRole() !== "admin") return;
+  try {
+    const q = (document.getElementById("admin-user-search")?.value || "").trim();
+    const roleFilter = document.getElementById("admin-user-role-filter")?.value || "all";
+    const qs = new URLSearchParams({
+      actor_id: String(state.currentUser.user.id),
+      q,
+      role: roleFilter,
+      limit: "50"
+    });
+    const res = await apiRequest(`/api/admin/users?${qs.toString()}`);
+    if (state.adminWorkspace) {
+      state.adminWorkspace.users = res.items || [];
+      state.adminWorkspace.users_meta = {
+        total_all: res.total_all ?? 0,
+        total_matched: res.total_matched ?? 0,
+        limit: res.limit ?? 50
+      };
+    }
+    renderAdminUsersList();
+  } catch (err) {
+    showToast("Помилка пошуку користувачів: " + err.message);
+  }
+}
+
+function populateAdminDictionaries() {
+  const dicts = (state.adminWorkspace && state.adminWorkspace.dictionaries) || {};
+  const originList = document.getElementById("dict-origins");
+  const notesList = document.getElementById("dict-notes");
+  if (originList && Array.isArray(dicts.origins)) {
+    originList.innerHTML = dicts.origins.map(o => `<option value="${escapeHtml(o)}">`).join("");
+  }
+  if (notesList && Array.isArray(dicts.notes_presets)) {
+    notesList.innerHTML = dicts.notes_presets.map(n => `<option value="${escapeHtml(n)}">`).join("");
+  }
+}
+
+function getFormValidationState() {
+  const missing = [];
+  const rangeErrors = [];
+
+  const name = document.getElementById("adm-name").value.trim();
+  const origin = document.getElementById("adm-origin").value.trim();
+  const methods = [...document.querySelectorAll(".adm-method:checked")].map(el => el.value);
+
+  if (!name) missing.push("Назва зерна / позиції");
+  if (!origin) missing.push("Походження");
+  if (!methods.length) missing.push("Хоча б один метод заварювання");
+
+  const scaleChecks = [
+    { id: "adm-acidity", label: "Кислотність", required: true },
+    { id: "adm-bitterness", label: "Гіркота", required: true },
+    { id: "adm-roast", label: "Обсмаження", required: true },
+    { id: "adm-body", label: "Тіло", required: false },
+    { id: "adm-aroma", label: "Аромат", required: false }
+  ];
+
+  let missingTaste = false;
+  scaleChecks.forEach(cfg => {
+    const el = document.getElementById(cfg.id);
+    if (!el) return;
+    const raw = el.value.trim();
+    el.classList.remove("input-invalid");
+    if (raw === "") {
+      if (cfg.required) missingTaste = true;
+      return;
+    }
+    const num = Number(raw);
+    if (Number.isNaN(num) || num < 0 || num > 10) {
+      el.classList.add("input-invalid");
+      rangeErrors.push(`${cfg.label} має бути від 0 до 10 (зараз: ${raw})`);
+    }
+  });
+
+  if (missingTaste) {
+    missing.push("Смакові характеристики (кислотність, гіркота, обсмаження)");
+  }
+
+  const priceEl = document.getElementById("adm-price");
+  if (priceEl) {
+    priceEl.classList.remove("input-invalid");
+    const priceRaw = priceEl.value.trim();
+    if (priceRaw !== "") {
+      const pNum = Number(priceRaw);
+      if (Number.isNaN(pNum) || pNum <= 0 || pNum > 100000) {
+        priceEl.classList.add("input-invalid");
+        rangeErrors.push(`Ціна має бути від 1 до 100 000 ₴ (зараз: ${priceRaw})`);
+      }
+    }
+  }
+
+  return { missing, rangeErrors };
+}
+
+function updateAdminFormValidation() {
+  const { missing, rangeErrors } = getFormValidationState();
+  const box = document.getElementById("admin-missing-box");
+  const role = getUserRole();
+  if (!box) return;
+
+  const lines = [];
+  if (rangeErrors.length) {
+    lines.push(`<strong>Помилка валідації значень:</strong> ${rangeErrors.join("; ")}. Збереження заблоковано до виправлення.`);
+  }
+  if (missing.length) {
+    lines.push(
+      role === "admin"
+        ? `<strong>Незаповнені обов'язкові поля для публікації:</strong> ${missing.join(", ")}. Чернетку можна зберегти зараз, а перед публікацією потрібно заповнити ці поля.`
+        : `<strong>Незаповнені обов'язкові поля:</strong> ${missing.join(", ")}. Ви можете зберегти чернетку зараз, але перед відправкою на перевірку адміністратору потрібно заповнити всі обов'язкові поля.`
+    );
+  }
+
+  if (lines.length) {
+    box.style.display = "block";
+    box.innerHTML = lines.join("<br>");
+  } else {
+    box.style.display = "none";
+  }
+}
+
+function syncAdminFormButtons() {
+  const role = getUserRole();
+  const primaryBtn = document.getElementById("adm-primary-submit-btn");
+  if (!primaryBtn) return;
+  if (role === "admin") {
+    primaryBtn.textContent = "Перевірити й опублікувати →";
+    primaryBtn.onclick = () => submitAdminCatalogItem("published");
+  } else {
+    primaryBtn.textContent = "Відправити на перевірку адміну →";
+    primaryBtn.onclick = () => submitAdminCatalogItem("pending_review");
+  }
+}
+
+function resetAdminForm() {
+  adminRecipesDraft = {};
+  document.getElementById("adm-item-id").value = "";
+  document.getElementById("adm-name").value = "";
+  document.getElementById("adm-origin").value = "";
+  document.getElementById("adm-species").value = "Арабіка";
+  document.getElementById("adm-price").value = "";
+  document.getElementById("adm-notes").value = "";
+  document.querySelectorAll(".adm-method").forEach(el => { el.checked = (el.value === "V60"); });
+  document.getElementById("adm-decaf").checked = false;
+  document.getElementById("adm-acidity").value = "";
+  document.getElementById("adm-bitterness").value = "";
+  document.getElementById("adm-roast").value = "";
+  document.getElementById("adm-body").value = "7";
+  document.getElementById("adm-aroma").value = "7.5";
+  document.getElementById("adm-description").value = "";
+  document.getElementById("adm-recipe-method").value = "V60";
+  syncRecipeFieldsFromCache();
+  document.getElementById("admin-form-mode-label").textContent = "СТВОРЕННЯ ЧЕРНЕТКИ ЛОТУ / РЕЦЕПТУ";
+  document.getElementById("admin-form-title").textContent = "Нова позиція каталогу";
+  syncAdminFormButtons();
+  updateAdminFormValidation();
+}
+
+function openAdminItemPreview(itemId) {
+  const item = ALL_CATALOG_WITH_DRAFTS.find(x => String(x.id) === String(itemId));
+  if (!item) return;
+
+  const statusLabels = {
+    published: "Опубліковано",
+    pending_review: "На перевірці адміна",
+    rejected: "Відхилено",
+    draft: "Чернетка",
+    archived: "Архів"
+  };
+  const status = item.status || "published";
+  const role = getUserRole();
+  const recipes = (item.recipes && typeof item.recipes === "object") ? item.recipes : {};
+  const recipeKeys = Object.keys(recipes);
+
+  document.getElementById("preview-modal-eyebrow").textContent = `ПЕРЕГЛЯД ПОЗИЦІЇ · ${statusLabels[status] || status}`;
+  document.getElementById("preview-modal-title").textContent = item.name || "Без назви";
+
+  const tasteStr = item.has_taste
+    ? `Кислотність: ${item.acidity}/10 · Гіркота: ${item.bitterness}/10 · Обсмаження: ${item.roast_level}/10`
+    : "Смакові характеристики не заповнено";
+
+  const recipesHtml = recipeKeys.length
+    ? recipeKeys.map(m => {
+        const r = recipes[m] || {};
+        const steps = Array.isArray(r.steps) ? r.steps : [];
+        return `
+          <div class="preview-recipe-card">
+            <strong>${escapeHtml(m)}</strong> — Кава: ${escapeHtml(r.coffee || "—")}, Вода: ${escapeHtml(r.water || "—")}, Темп.: ${escapeHtml(r.temp || "—")}, Час: ${escapeHtml(r.time || "—")}
+            ${steps.length ? `<ol style="margin:6px 0 0; padding-left:18px; color:var(--muted);">${steps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ol>` : ""}
+          </div>`;
+      }).join("")
+    : `<div style="font-size:12px; color:var(--muted);">Власних рецептів у чернетці не вказано (будуть використані базові шаблони за методами).</div>`;
+
+  let modalActions = `<button type="button" class="btn-outline" onclick="closeModal('admin-preview-modal'); loadItemIntoAdminForm('${escapeAttr(item.id)}')">Редагувати</button>`;
+  if (role === "admin") {
+    if (status !== "published") {
+      modalActions += `<button type="button" class="btn-primary" style="padding:10px 16px;" onclick="closeModal('admin-preview-modal'); changeCatalogStatus('${escapeAttr(item.id)}', 'published')">Схвалити й опублікувати</button>`;
+    }
+    if (status === "pending_review" || status === "draft") {
+      modalActions += `<button type="button" class="btn-danger-outline" onclick="closeModal('admin-preview-modal'); rejectItemToEditor('${escapeAttr(item.id)}')">Відхилити</button>`;
+    }
+  }
+
+  document.getElementById("preview-modal-body").innerHTML = `
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
+      <span class="status-pill ${status}">${statusLabels[status] || status}</span>
+      <span style="font-size:12px; color:var(--muted);">ID: ${escapeHtml(item.id)}</span>
+      ${item.created_by_email && item.created_by_email !== "system" ? `<span style="font-size:12px; color:var(--muted);">· Автор: <strong>${escapeHtml(item.created_by_email)}</strong></span>` : ""}
+    </div>
+    ${item.review_comment ? `<div class="missing-alert" style="margin-bottom:12px;"><strong>Коментар модератора:</strong> ${escapeHtml(item.review_comment)}</div>` : ""}
+    <div class="preview-grid">
+      <div><div class="spec-label">ПОХОДЖЕННЯ</div><div class="spec-val">${escapeHtml(item.origin || "—")}</div></div>
+      <div><div class="spec-label">ВИД ЗЕРНА / DECAF</div><div class="spec-val">${escapeHtml(item.species || "Арабіка")} · ${item.decaf ? "Decaf" : "З кофеїном"}</div></div>
+      <div><div class="spec-label">МЕТОДИ ЗАВАРЮВАННЯ</div><div class="spec-val">${escapeHtml((item.methods || []).join(", ") || "Не вказано")}</div></div>
+      <div><div class="spec-label">ЦІНА (ЗА 250 Г)</div><div class="spec-val">${item.price ? `₴ ${item.price}` : "Авторозрахунок"}</div></div>
+      <div style="grid-column: span 2;"><div class="spec-label">СМАКОВИЙ БАЛАНС</div><div class="spec-val">${tasteStr} · Тіло: ${item.body ?? 7}/10 · Аромат: ${item.aroma ?? 7.5}/10</div></div>
+      <div style="grid-column: span 2;"><div class="spec-label">ДЕСКРИПТОРИ / НОТИ</div><div class="spec-val">${escapeHtml(item.notes || "Не вказано")}</div></div>
+    </div>
+    ${item.description ? `<p style="font-size:13px; line-height:1.5; color:var(--ink); margin:10px 0;">${escapeHtml(item.description)}</p>` : ""}
+    <div style="margin-top:14px;">
+      <div class="spec-label">РЕЦЕПТИ ПРИГОТУВАННЯ</div>
+      ${recipesHtml}
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; margin-top:20px; padding-top:14px; border-top:1px solid var(--border);">
+      ${modalActions}
+      <button type="button" class="btn-outline" onclick="closeModal('admin-preview-modal')">Закрити</button>
+    </div>
+  `;
+
+  document.getElementById("admin-preview-modal").classList.add("open");
+}
+
+function loadItemIntoAdminForm(itemId) {
+  const item = ALL_CATALOG_WITH_DRAFTS.find(x => String(x.id) === String(itemId));
+  if (!item) return;
+  adminRecipesDraft = item.recipes && typeof item.recipes === "object"
+    ? JSON.parse(JSON.stringify(item.recipes))
+    : {};
+  document.getElementById("adm-item-id").value = item.id;
+  document.getElementById("adm-name").value = item.name || "";
+  document.getElementById("adm-origin").value = item.origin || "";
+  document.getElementById("adm-species").value = item.species || "Арабіка";
+  document.getElementById("adm-price").value = item.price !== undefined && item.price !== null ? item.price : "";
+  document.getElementById("adm-notes").value = item.notes || "";
+  const mList = Array.isArray(item.methods) ? item.methods : [];
+  document.querySelectorAll(".adm-method").forEach(el => { el.checked = mList.includes(el.value); });
+  document.getElementById("adm-decaf").checked = Boolean(item.decaf);
+  document.getElementById("adm-acidity").value = item.acidity !== null && item.acidity !== undefined ? item.acidity : "";
+  document.getElementById("adm-bitterness").value = item.bitterness !== null && item.bitterness !== undefined ? item.bitterness : "";
+  document.getElementById("adm-roast").value = item.roast_level !== null && item.roast_level !== undefined ? item.roast_level : "";
+  document.getElementById("adm-body").value = item.body !== null && item.body !== undefined ? item.body : 7;
+  document.getElementById("adm-aroma").value = item.aroma !== null && item.aroma !== undefined ? item.aroma : 7.5;
+  document.getElementById("adm-description").value = item.description || "";
+  document.getElementById("adm-recipe-method").value = mList[0] || "V60";
+  syncRecipeFieldsFromCache();
+  document.getElementById("admin-form-mode-label").textContent = `РЕДАГУВАННЯ ПОЗИЦІЇ · ${String(item.id)}`;
+  document.getElementById("admin-form-title").textContent = item.name || "Редагування лоту";
+  syncAdminFormButtons();
+  updateAdminFormValidation();
+}
+
+async function submitAdminCatalogItem(targetStatus) {
+  if (!state.currentUser) return;
+  updateAdminFormValidation();
+  const { rangeErrors } = getFormValidationState();
+  if (rangeErrors.length) {
+    showToast("Виправте помилки валідації: " + rangeErrors[0]);
+    return;
+  }
+
+  cacheCurrentRecipeInputs();
+  const role = getUserRole();
+  const effectiveStatus = (role === "editor" && targetStatus === "published") ? "pending_review" : targetStatus;
+
+  const acidRaw = document.getElementById("adm-acidity").value.trim();
+  const bitRaw = document.getElementById("adm-bitterness").value.trim();
+  const roastRaw = document.getElementById("adm-roast").value.trim();
+  const priceRaw = document.getElementById("adm-price").value.trim();
+  const methods = [...document.querySelectorAll(".adm-method:checked")].map(el => el.value);
+
+  const payload = {
+    actor_id: state.currentUser.user.id,
+    id: document.getElementById("adm-item-id").value.trim() || null,
+    name: document.getElementById("adm-name").value.trim(),
+    origin: document.getElementById("adm-origin").value.trim(),
+    notes: document.getElementById("adm-notes").value.trim(),
+    species: document.getElementById("adm-species").value,
+    roast_level: roastRaw === "" ? null : Number(roastRaw),
+    acidity: acidRaw === "" ? null : Number(acidRaw),
+    bitterness: bitRaw === "" ? null : Number(bitRaw),
+    body: Number(document.getElementById("adm-body").value || 7),
+    aroma: Number(document.getElementById("adm-aroma").value || 7.5),
+    methods,
+    decaf: document.getElementById("adm-decaf").checked,
+    price: priceRaw === "" ? null : Number(priceRaw),
+    description: document.getElementById("adm-description").value.trim(),
+    recipes: Object.keys(adminRecipesDraft).length ? adminRecipesDraft : null,
+    status: effectiveStatus
+  };
+
+  try {
+    const res = await apiRequest("/api/admin/catalog", {
+      method: "POST",
+      body: JSON.stringify(payload)
+    });
+    const toastMsg = effectiveStatus === "published"
+      ? `Позицію «${res.item.name}» опубліковано в каталозі!`
+      : (effectiveStatus === "pending_review"
+        ? `Позицію «${res.item.name}» відправлено на перевірку адміністратору!`
+        : `Чернетку «${res.item.name}» збережено у SQLite`);
+    showToast(toastMsg);
+    resetAdminForm();
+    await reloadCatalogData();
+    await fetchRecommendations();
+    await loadAdminWorkspace();
+  } catch (err) {
+    showToast(err.message || "Помилка збереження позиції");
+  }
+}
+
+async function changeCatalogStatus(itemId, newStatus, reviewComment = null) {
+  if (!state.currentUser) return;
+  try {
+    await apiRequest(`/api/admin/catalog/${encodeURIComponent(itemId)}/status`, {
+      method: "POST",
+      body: JSON.stringify({
+        actor_id: state.currentUser.user.id,
+        status: newStatus,
+        review_comment: reviewComment
+      })
+    });
+    const labelMap = {
+      published: "Перевірено та опубліковано в каталозі!",
+      pending_review: "Відправлено на перевірку адміністратору",
+      rejected: "Пропозицію відхилено",
+      archived: "Позицію архівовано (оцінки користувачів збережено)",
+      draft: reviewComment ? "Повернуто редактору на доопрацювання" : "Повернуто в чернетки"
+    };
+    showToast(labelMap[newStatus] || "Статус оновлено");
+    await reloadCatalogData();
+    await fetchRecommendations();
+    await loadAdminWorkspace();
+  } catch (err) {
+    showToast(err.message || "Не вдалося змінити статус");
+  }
+}
+
+function rejectItemToEditor(itemId) {
+  const comment = prompt("Причина відхилення пропозиції (необов'язково):", "Не відповідає вимогам каталогу");
+  if (comment === null) return;
+  changeCatalogStatus(itemId, "rejected", comment.trim() || "Відхилено адміністратором");
+}
+
+async function changeUserRole(targetUserId, newRole) {
+  if (!state.currentUser) return;
+  try {
+    await apiRequest(`/api/admin/users/${targetUserId}/role`, {
+      method: "POST",
+      body: JSON.stringify({
+        actor_id: state.currentUser.user.id,
+        role: newRole
+      })
+    });
+    showToast(`Роль користувача оновлено на «${newRole}»`);
+    await searchAdminUsers();
+    const ws = await apiRequest(`/api/admin/workspace?actor_id=${state.currentUser.user.id}`);
+    if (state.adminWorkspace) {
+      state.adminWorkspace.audit_log = ws.audit_log || [];
+      renderAdminAuditLog();
+    }
+  } catch (err) {
+    showToast(err.message || "Помилка зміни ролі");
+  }
+}
+
+function setAdminFilter(filterKey) {
+  state.adminFilter = filterKey;
+  ["all", "pending_review", "draft", "rejected", "no_taste", "archived"].forEach(k => {
+    const btn = document.getElementById("adm-flt-" + k.replace("_", "-"));
+    if (btn) btn.classList.toggle("active-pill", k === filterKey);
+  });
+  renderAdminWorkspaceContent();
+}
+
+function renderAdminView() {
+  const deniedEl = document.getElementById("admin-access-denied");
+  const wsEl = document.getElementById("admin-workspace-content");
+  const role = getUserRole();
+
+  if (!state.currentUser || (role !== "editor" && role !== "admin")) {
+    deniedEl.style.display = "block";
+    wsEl.style.display = "none";
+    return;
+  }
+
+  deniedEl.style.display = "none";
+  wsEl.style.display = "block";
+  document.getElementById("admin-role-eyebrow").textContent = role === "admin"
+    ? "РОБОЧИЙ РОЗДІЛ · АДМІНІСТРАТОР (ПОВНИЙ ДОСТУП, ПЕРЕВІРКА І ПУБЛІКАЦІЯ)"
+    : "РОБОЧИЙ РОЗДІЛ · РЕДАКТОР (ВЛАСНІ ЧЕРНЕТКИ Й РЕЦЕПТИ · ПУБЛІКАЦІЯ ЧЕРЕЗ АДМІНА)";
+
+  const catEyebrow = document.getElementById("adm-catalog-eyebrow");
+  const catHeading = document.getElementById("adm-catalog-heading");
+  if (catEyebrow && catHeading) {
+    if (role === "admin") {
+      catEyebrow.textContent = "МОДЕРАЦІЯ ТА КАТАЛОГ (ПЕРЕВІРКА ПЕРЕД ПУБЛІКАЦІЄЮ)";
+      catHeading.textContent = "Черга перевірки, каталог та архів";
+    } else {
+      catEyebrow.textContent = "МОЇ ЧЕРНЕТКИ ТА ПРОПОЗИЦІЇ";
+      catHeading.textContent = "Мої позиції на перевірку, чернетки та відхилені";
+    }
+  }
+
+  syncAdminFormButtons();
+  updateAdminFormValidation();
+  loadAdminWorkspace();
+}
+
+function renderAdminUsersList() {
+  if (!state.adminWorkspace) return;
+  const users = state.adminWorkspace.users || [];
+  const meta = state.adminWorkspace.users_meta || { total_all: users.length, total_matched: users.length, limit: 50 };
+  const captionEl = document.getElementById("admin-users-count-caption");
+  if (captionEl) {
+    captionEl.textContent = `Показано ${users.length} із ${meta.total_matched} знайдених (усього в БД: ${meta.total_all})`;
+  }
+
+  const container = document.getElementById("admin-users-list");
+  if (!users.length) {
+    container.innerHTML = `<div style="color:var(--muted); font-size:13px; padding:10px 0;">Користувачів за цим запитом не знайдено.</div>`;
+    return;
+  }
+
+  container.innerHTML = users.map(u => {
+    const isSelf = state.currentUser && u.id === state.currentUser.user.id;
+    const isProtectedAdmin = Boolean(u.is_primary_admin) || isSelf;
+    let roleButtons = "";
+    if (isProtectedAdmin) {
+      roleButtons = `<span style="font-size:11px; color:var(--muted); padding:4px 8px; border:1px solid var(--border);">Захищений адміністратор</span>`;
+    } else {
+      roleButtons = `
+        ${u.role !== "editor" ? `<button type="button" class="btn-outline" style="padding:5px 10px; font-size:12px;" onclick="changeUserRole(${u.id}, 'editor')">Надати права редактора</button>` : ""}
+        ${u.role === "editor" ? `<button type="button" class="btn-outline" style="padding:5px 10px; font-size:12px;" onclick="changeUserRole(${u.id}, 'user')">Відкликати права редактора</button>` : ""}
+        ${u.role !== "admin" ? `<button type="button" class="btn-outline" style="padding:5px 10px; font-size:12px;" onclick="changeUserRole(${u.id}, 'admin')">Зробити адміном</button>` : ""}
+      `;
+    }
+    return `
+      <div class="history-row" style="margin-bottom:8px;">
+        <div>
+          <strong>${escapeHtml(u.name)}</strong> <span style="font-size:12px; color:var(--muted);">(${escapeHtml(u.email)} · ID #${u.id})</span>
+          <div style="font-size:11px; color:var(--muted);">Поточна роль: <strong>${escapeHtml(u.role)}</strong></div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          ${roleButtons}
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function renderAdminAuditLog() {
+  if (!state.adminWorkspace) return;
+  const logs = state.adminWorkspace.audit_log || [];
+  document.getElementById("admin-audit-tbody").innerHTML = logs.length
+    ? logs.map(l => `
+        <tr>
+          <td>${escapeHtml(l.created_at)}</td>
+          <td>${escapeHtml(l.actor_email)}<br><span style="color:var(--muted);">${escapeHtml(l.actor_role)}</span></td>
+          <td><strong>${escapeHtml(l.action)}</strong></td>
+          <td>${escapeHtml(l.item_name)}</td>
+          <td>${escapeHtml(l.details)}</td>
+        </tr>`).join("")
+    : `<tr><td colspan="5" style="color:var(--muted);">Журнал змін поки порожній.</td></tr>`;
+}
+
+function renderAdminWorkspaceContent() {
+  if (!state.adminWorkspace) return;
+  const role = getUserRole();
+  let items = [...(state.adminWorkspace.items || [])];
+
+  if (state.adminFilter === "pending_review") items = items.filter(x => x.status === "pending_review");
+  if (state.adminFilter === "draft") items = items.filter(x => x.status === "draft");
+  if (state.adminFilter === "rejected") items = items.filter(x => x.status === "rejected");
+  if (state.adminFilter === "archived") items = items.filter(x => x.status === "archived");
+  if (state.adminFilter === "no_taste") items = items.filter(x => !x.has_taste);
+
+  const listEl = document.getElementById("admin-items-list");
+  if (!items.length) {
+    listEl.innerHTML = `<div style="color:var(--muted); font-size:13px; padding:12px 0;">${
+      role === "editor"
+        ? "За цим фільтром у вас немає позицій. Створіть нову чернетку зліва та відправте на перевірку адміністратору."
+        : "За обраним фільтром позицій немає."
+    }</div>`;
+  } else {
+    listEl.innerHTML = items.map(item => {
+      const status = item.status || "published";
+      const statusLabels = {
+        published: "Опубліковано",
+        pending_review: "На перевірці адміна",
+        rejected: "Відхилено",
+        draft: "Чернетка",
+        archived: "Архів"
+      };
+      const missing = item.missing_fields || [];
+      const tasteText = item.has_taste
+        ? `Кислотність ${item.acidity}/10 · Гіркота ${item.bitterness}/10 · Обсмаження ${item.roast_level}/10`
+        : `<span style="color:var(--warn); font-weight:600;">Смакові характеристики не заповнено</span>`;
+      const authorLine = item.created_by_email && item.created_by_email !== "system"
+        ? ` · Автор: ${escapeHtml(item.created_by_email)}`
+        : "";
+      const reviewNote = item.review_comment
+        ? `<div style="font-size:11px; color:${status === 'rejected' ? 'var(--danger)' : '#1E4E8C'}; background:${status === 'rejected' ? '#FDF3F2' : '#EEF3FA'}; padding:4px 8px; margin-top:5px;">Коментар адміна: ${escapeHtml(item.review_comment)}</div>`
+        : "";
+
+      let actionButtons = `
+        <button type="button" class="btn-outline" style="padding:5px 9px; font-size:11px;" onclick="openAdminItemPreview('${escapeAttr(item.id)}')">Переглянути</button>
+      `;
+      if (role === "admin") {
+        actionButtons += `
+          <button type="button" class="btn-outline" style="padding:5px 9px; font-size:11px;" onclick="loadItemIntoAdminForm('${escapeAttr(item.id)}')">Редагувати</button>
+          ${status !== "published" ? `<button type="button" class="btn-primary" style="padding:5px 9px; font-size:11px;" onclick="changeCatalogStatus('${escapeAttr(item.id)}', 'published')">${status === "pending_review" ? "Схвалити й опублікувати" : "Опублікувати"}</button>` : ""}
+          ${status === "pending_review" ? `<button type="button" class="btn-danger-outline" style="padding:5px 9px; font-size:11px;" onclick="rejectItemToEditor('${escapeAttr(item.id)}')">Відхилити</button>` : ""}
+          ${status !== "archived" ? `<button type="button" class="btn-outline" style="padding:5px 9px; font-size:11px;" onclick="changeCatalogStatus('${escapeAttr(item.id)}', 'archived')">В архів</button>` : `<button type="button" class="btn-outline" style="padding:5px 9px; font-size:11px;" onclick="changeCatalogStatus('${escapeAttr(item.id)}', 'draft')">У чернетки</button>`}
+        `;
+      } else {
+        const canEdit = (status === "draft" || status === "pending_review" || status === "rejected");
+        actionButtons += `
+          ${canEdit ? `<button type="button" class="btn-outline" style="padding:5px 9px; font-size:11px;" onclick="loadItemIntoAdminForm('${escapeAttr(item.id)}')">Редагувати</button>` : ""}
+          ${(status === "draft" || status === "rejected") ? `<button type="button" class="btn-primary" style="padding:5px 9px; font-size:11px;" onclick="changeCatalogStatus('${escapeAttr(item.id)}', 'pending_review')">${status === "rejected" ? "Повторно на перевірку" : "На перевірку адміну"}</button>` : ""}
+          ${status === "pending_review" ? `<button type="button" class="btn-outline" style="padding:5px 9px; font-size:11px;" onclick="changeCatalogStatus('${escapeAttr(item.id)}', 'draft')">Відкликати в чернетки</button>` : ""}
+        `;
+      }
+
+      return `
+        <div class="admin-item-card ${missing.length ? 'incomplete' : ''}">
+          <div>
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px; flex-wrap:wrap;">
+              <strong>${escapeHtml(item.name || "Без назви")}</strong>
+              <span class="status-pill ${status}">${statusLabels[status] || status}</span>
+            </div>
+            <div style="font-size:12px; color:var(--muted); margin-bottom:4px;">${escapeHtml(item.origin || "Без походження")} · Методи: ${escapeHtml((item.methods || []).join(", ") || "не вказано")}${authorLine}</div>
+            <div style="font-size:12px;">${tasteText}</div>
+            ${reviewNote}
+            ${missing.length ? `<div style="font-size:11px; color:var(--danger); margin-top:4px;">Не заповнено: ${escapeHtml(missing.join(", "))}</div>` : ""}
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+            ${actionButtons}
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  const rolesPanel = document.getElementById("admin-roles-panel");
+  const auditPanel = document.getElementById("admin-audit-panel");
+  if (role === "admin") {
+    rolesPanel.style.display = "block";
+    auditPanel.style.display = "block";
+    renderAdminUsersList();
+    renderAdminAuditLog();
+  } else {
+    rolesPanel.style.display = "none";
+    auditPanel.style.display = "none";
+  }
+}
+
+function refreshAllViews() {
+  renderCatalog();
+  if (document.getElementById("view-detail").style.display !== "none") renderDetail();
+  if (document.getElementById("view-cabinet").style.display !== "none") renderCabinet();
+  if (document.getElementById("view-admin").style.display !== "none") renderAdminView();
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    ["auth-modal", "explain-modal", "admin-preview-modal"].forEach(id => {
+      const m = document.getElementById(id);
+      if (m && m.classList.contains("open")) closeModal(id);
+    });
+  }
+});
+
+bootstrapApp();
+</script>
+</body>
+</html>
